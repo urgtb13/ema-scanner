@@ -1,0 +1,53 @@
+name: Scanner EMA V24 - test cloud
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  scan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Récupérer le dépôt
+        uses: actions/checkout@v4
+
+      - name: Préparer l'environnement Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+          cache-dependency-path: requirements-cloud.txt
+
+      - name: Installer les dépendances
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements-cloud.txt
+
+      - name: Extraire V24 et préparer l'univers SBF120
+        run: |
+          set -e
+          mkdir -p app
+          base64 -d archives/Scanner_EMA_15_30_V24_5_seances.zip.b64 > /tmp/scanner_v24.zip
+          unzip -oq /tmp/scanner_v24.zip -d app
+          cp univers_sbf120.csv app/univers_sbf120.csv
+          test -f app/scanner_ema_v24.py
+          test -f app/univers_sbf120.csv
+
+      - name: Exécuter V24 sans interface Windows
+        run: |
+          python -c "import builtins, runpy, webbrowser; builtins.input=lambda *a, **k: ''; webbrowser.open=lambda *a, **k: False; runpy.run_path('app/scanner_ema_v24.py', run_name='__main__')"
+
+      - name: Publier les résultats et graphiques
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: resultats-scanner-ema-v24
+          path: |
+            app/signaux_ema_v24.csv
+            app/tableau_ema_v24.html
+            app/graphiques/
+          if-no-files-found: warn
+          retention-days: 14

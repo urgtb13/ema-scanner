@@ -1,0 +1,48 @@
+name: Diagnostic technique V24
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  diagnostic:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Récupérer le dépôt
+        uses: actions/checkout@v4
+
+      - name: Extraire l'archive V24
+        run: |
+          set -e
+          base64 -d archives/Scanner_EMA_15_30_V24_5_seances.zip.b64 > /tmp/scanner_v24.zip
+          mkdir -p /tmp/scanner_v24
+          unzip -q /tmp/scanner_v24.zip -d /tmp/scanner_v24
+          echo "Fichiers extraits :"
+          find /tmp/scanner_v24 -maxdepth 2 -type f -printf '%f\n'
+
+      - name: Examiner le code sans l'exécuter
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          import ast
+          root = Path("/tmp/scanner_v24")
+          scripts = list(root.glob("*.py"))
+          if not scripts:
+              raise SystemExit("ERREUR : aucun fichier Python trouvé dans l'archive.")
+          for script in scripts:
+              print(f"\n=== {script.name} ===")
+              source = script.read_text(encoding="utf-8-sig")
+              tree = ast.parse(source)
+              imports = set()
+              for node in ast.walk(tree):
+                  if isinstance(node, ast.Import):
+                      imports.update(alias.name.split(".")[0] for alias in node.names)
+                  elif isinstance(node, ast.ImportFrom) and node.module:
+                      imports.add(node.module.split(".")[0])
+              print("Imports détectés :", ", ".join(sorted(imports)) or "aucun")
+              print("Taille :", len(source), "caractères")
+              print("--- Début du fichier ---")
+              print("\n".join(source.splitlines()[:100]))
+          PY

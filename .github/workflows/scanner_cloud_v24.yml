@@ -1,7 +1,10 @@
-name: Scanner EMA V24 - test cloud
+name: Scanner EMA V24 - automatique
 
 on:
   workflow_dispatch:
+  schedule:
+    # 18:30 UTC : 19:30 Paris en hiver / 20:30 en été
+    - cron: "30 18 * * 1-5"
 
 permissions:
   contents: read

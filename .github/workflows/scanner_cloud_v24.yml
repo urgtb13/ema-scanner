@@ -63,10 +63,7 @@ jobs:
               rows = list(csv.DictReader(f, delimiter=";"))
 
           confirmed = [r for r in rows if r.get("Statut") == "SIGNAL CONFIRMÉ"]
-          keys = {
-              "|".join([r.get("Ticker",""), r.get("Sens",""), r.get("Date croisement","")])
-              for r in confirmed
-          }
+          keys = {"|".join([r.get("Ticker",""), r.get("Sens",""), r.get("Date croisement","")]) for r in confirmed}
 
           first_run = not state_path.exists()
           state = json.loads(state_path.read_text(encoding="utf-8")) if not first_run else {"sent":[]}
@@ -79,7 +76,6 @@ jobs:
               raise SystemExit("Secrets EMAIL_USER ou EMAIL_PASSWORD manquants.")
 
           if first_run:
-              # Première exécution : initialise l'historique sans envoyer tous les signaux déjà présents.
               state_path.write_text(json.dumps({"sent": sorted(keys)}, indent=2), encoding="utf-8")
               msg = EmailMessage()
               msg["Subject"] = "Scanner EMA – configuration e-mail réussie"
@@ -89,7 +85,7 @@ jobs:
               with smtplib.SMTP_SSL("smtp.gmail.com", 465, timeout=30) as smtp:
                   smtp.login(user, password)
                   smtp.send_message(msg)
-              print("E-mail de test envoyé. Historique initialisé : aucun signal existant envoyé.")
+              print("E-mail de test envoyé. Historique initialisé.")
           elif new_keys:
               new_rows = [r for r in confirmed if "|".join([r.get("Ticker",""),r.get("Sens",""),r.get("Date croisement","")]) in new_keys]
               lines = ["Nouveaux signaux EMA 15/30 confirmés :", ""]
@@ -103,8 +99,7 @@ jobs:
                       f"Écart : {r.get('Écart signé (%)','')} %",
                       f"Pente EMA 15 : {r.get('Pente EMA15 (%/séance)','')} %/séance",
                       f"Pente EMA 30 : {r.get('Pente EMA30 sur 5 séances (%/séance)','')} %/séance",
-                      f"Volume relatif : {r.get('Volume relatif','')}",
-                      ""
+                      f"Volume relatif : {r.get('Volume relatif','')}", ""
                   ]
               msg = EmailMessage()
               msg["Subject"] = f"Scanner EMA – {len(new_rows)} nouveau(x) signal(aux) confirmé(s)"
@@ -123,15 +118,82 @@ jobs:
               state_path.write_text(json.dumps(state, indent=2), encoding="utf-8")
           PY
 
+      - name: Envoyer les alertes Telegram
+        if: success()
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+        run: |
+          python <<'PY'
+          import csv, json, os, urllib.request
+          from pathlib import Path
+
+          token = os.environ.get("TELEGRAM_BOT_TOKEN", "").strip()
+          if not token:
+              raise SystemExit("Secret TELEGRAM_BOT_TOKEN absent.")
+
+          api = f"https://api.telegram.org/bot{token}/"
+          def call(method, payload=None):
+              data = json.dumps(payload or {}).encode()
+              req = urllib.request.Request(api + method, data=data, headers={"Content-Type":"application/json"})
+              with urllib.request.urlopen(req, timeout=30) as response:
+                  result = json.loads(response.read())
+              if not result.get("ok"):
+                  raise RuntimeError(result)
+              return result["result"]
+
+          updates = call("getUpdates")
+          chats = [u["message"]["chat"]["id"] for u in updates if u.get("message", {}).get("chat", {}).get("type") == "private"]
+          if not chats:
+              raise SystemExit("Aucun chat privé trouvé. Ouvre Telegram, envoie /start au bot, puis relance le scanner.")
+          chat_id = chats[-1]
+
+          csv_path = Path("app/signaux_ema_v24.csv")
+          state_path = Path(".scanner_ema_telegram.json")
+          with csv_path.open(encoding="utf-8-sig", newline="") as f:
+              rows = list(csv.DictReader(f, delimiter=";"))
+          confirmed = [r for r in rows if r.get("Statut") == "SIGNAL CONFIRMÉ"]
+          keys = {"|".join([r.get("Ticker",""),r.get("Sens",""),r.get("Date croisement","")]) for r in confirmed}
+
+          first_run = not state_path.exists()
+          state = json.loads(state_path.read_text(encoding="utf-8")) if not first_run else {"sent":[]}
+          previous = set(state.get("sent", []))
+          new_keys = keys - previous
+
+          if first_run:
+              call("sendMessage", {"chat_id": chat_id, "text": "✅ Bot EMA connecté ! Le scanner fonctionne. Je t'enverrai uniquement les nouveaux signaux confirmés EMA 15/30."})
+              state["sent"] = sorted(keys)
+              print("Message de test Telegram envoyé. Historique initialisé.")
+          elif new_keys:
+              new_rows = [r for r in confirmed if "|".join([r.get("Ticker",""),r.get("Sens",""),r.get("Date croisement","")]) in new_keys]
+              chunks = []
+              for r in new_rows:
+                  chunks.append(
+                      f"📈 SIGNAL EMA 15/30 CONFIRMÉ\n{r.get('Société','')} ({r.get('Ticker','')})\n"
+                      f"Sens : {r.get('Sens','')}\nDate : {r.get('Date croisement','')}\n"
+                      f"Clôture : {r.get('Cours clôture','')}\nEMA15 : {r.get('EMA 15','')} | EMA30 : {r.get('EMA 30','')}\n"
+                      f"Écart : {r.get('Écart signé (%)','')} %\nPente EMA15 : {r.get('Pente EMA15 (%/séance)','')} %/séance\n"
+                      f"Pente EMA30 : {r.get('Pente EMA30 sur 5 séances (%/séance)','')} %/séance\nVolume relatif : {r.get('Volume relatif','')}"
+                  )
+              for message in chunks:
+                  call("sendMessage", {"chat_id": chat_id, "text": message})
+              state["sent"] = sorted(previous | new_keys)
+              print(f"Telegram : {len(new_rows)} nouveau(x) signal(aux) envoyé(s).")
+          else:
+              print("Telegram : aucun nouveau signal confirmé.")
+              state["sent"] = sorted(previous | keys)
+
+          state_path.write_text(json.dumps(state, indent=2), encoding="utf-8")
+          PY
+
       - name: Enregistrer l'historique anti-doublon
         if: success()
         run: |
-          if git diff --quiet -- .scanner_ema_alertes.json; then
+          if git diff --quiet -- .scanner_ema_alertes.json .scanner_ema_telegram.json; then
             echo "Historique inchangé."
           else
             git config user.name "github-actions[bot]"
             git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-            git add .scanner_ema_alertes.json
+            git add .scanner_ema_alertes.json .scanner_ema_telegram.json
             git commit -m "Update EMA alert history"
             git push
           fi

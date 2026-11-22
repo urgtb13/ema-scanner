@@ -141,7 +141,20 @@ jobs:
               msg["Subject"] = f"Scanner EMA – {len(new_rows)} nouveau(x) signal(aux) confirmé(s)"
               msg["From"] = user
               msg["To"] = user
-              msg.set_content("\n".join(lines))
+              msg.set_content("\n".join(lines) + "\n\nCSV et graphiques en pièces jointes.\n" + os.environ.get("GITHUB_SERVER_URL", "https://github.com") + "/" + os.environ.get("GITHUB_REPOSITORY", "") + "/actions/runs/" + os.environ.get("GITHUB_RUN_ID", ""))
+              msg.add_attachment(csv_path.read_bytes(), maintype="text", subtype="csv", filename="signaux_ema_v24.csv")
+              import zipfile
+              bundle = Path("/tmp/ema_resultats.zip")
+              with zipfile.ZipFile(bundle, "w", zipfile.ZIP_DEFLATED) as z:
+                  html_path = Path("app/tableau_ema_v24.html")
+                  if html_path.exists():
+                      z.write(html_path, arcname=html_path.name)
+                  graphs_dir = Path("app/graphiques")
+                  if graphs_dir.exists():
+                      for p in graphs_dir.rglob("*"):
+                          if p.is_file():
+                              z.write(p, arcname=str(p.relative_to("app")))
+              msg.add_attachment(bundle.read_bytes(), maintype="application", subtype="zip", filename="graphiques_scanner_ema_v24.zip")
               with smtplib.SMTP_SSL("smtp.gmail.com", 465, timeout=30) as smtp:
                   smtp.login(user, password)
                   smtp.send_message(msg)

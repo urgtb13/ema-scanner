@@ -7,7 +7,7 @@ on:
     - cron: "30 18 * * 1-5"
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   scan:
@@ -42,6 +42,99 @@ jobs:
       - name: Exécuter V24 sans interface Windows
         run: |
           python -c "import builtins, runpy, webbrowser; builtins.input=lambda *a, **k: ''; webbrowser.open=lambda *a, **k: False; runpy.run_path('app/scanner_ema_v24.py', run_name='__main__')"
+
+      - name: Préparer et envoyer les alertes e-mail
+        if: success()
+        env:
+          EMAIL_USER: ${{ secrets.EMAIL_USER }}
+          EMAIL_PASSWORD: ${{ secrets.EMAIL_PASSWORD }}
+        run: |
+          python <<'PY'
+          import csv, json, os, smtplib
+          from email.message import EmailMessage
+          from pathlib import Path
+
+          csv_path = Path("app/signaux_ema_v24.csv")
+          state_path = Path(".scanner_ema_alertes.json")
+          if not csv_path.exists():
+              raise SystemExit("CSV des signaux absent : alertes annulées.")
+
+          with csv_path.open(encoding="utf-8-sig", newline="") as f:
+              rows = list(csv.DictReader(f, delimiter=";"))
+
+          confirmed = [r for r in rows if r.get("Statut") == "SIGNAL CONFIRMÉ"]
+          keys = {
+              "|".join([r.get("Ticker",""), r.get("Sens",""), r.get("Date croisement","")])
+              for r in confirmed
+          }
+
+          first_run = not state_path.exists()
+          state = json.loads(state_path.read_text(encoding="utf-8")) if not first_run else {"sent":[]}
+          previous = set(state.get("sent", []))
+          new_keys = keys - previous
+
+          user = os.environ.get("EMAIL_USER","").strip()
+          password = os.environ.get("EMAIL_PASSWORD","").strip()
+          if not user or not password:
+              raise SystemExit("Secrets EMAIL_USER ou EMAIL_PASSWORD manquants.")
+
+          if first_run:
+              # Première exécution : initialise l'historique sans envoyer tous les signaux déjà présents.
+              state_path.write_text(json.dumps({"sent": sorted(keys)}, indent=2), encoding="utf-8")
+              msg = EmailMessage()
+              msg["Subject"] = "Scanner EMA – configuration e-mail réussie"
+              msg["From"] = user
+              msg["To"] = user
+              msg.set_content("Le scanner EMA V24 est connecté à Gmail. Les alertes seront envoyées uniquement pour les nouveaux signaux confirmés.")
+              with smtplib.SMTP_SSL("smtp.gmail.com", 465, timeout=30) as smtp:
+                  smtp.login(user, password)
+                  smtp.send_message(msg)
+              print("E-mail de test envoyé. Historique initialisé : aucun signal existant envoyé.")
+          elif new_keys:
+              new_rows = [r for r in confirmed if "|".join([r.get("Ticker",""),r.get("Sens",""),r.get("Date croisement","")]) in new_keys]
+              lines = ["Nouveaux signaux EMA 15/30 confirmés :", ""]
+              for r in new_rows:
+                  lines += [
+                      f"{r.get('Société','')} ({r.get('Ticker','')})",
+                      f"Sens : {r.get('Sens','')}",
+                      f"Date du croisement : {r.get('Date croisement','')}",
+                      f"Clôture : {r.get('Cours clôture','')}",
+                      f"EMA 15 : {r.get('EMA 15','')} | EMA 30 : {r.get('EMA 30','')}",
+                      f"Écart : {r.get('Écart signé (%)','')} %",
+                      f"Pente EMA 15 : {r.get('Pente EMA15 (%/séance)','')} %/séance",
+                      f"Pente EMA 30 : {r.get('Pente EMA30 sur 5 séances (%/séance)','')} %/séance",
+                      f"Volume relatif : {r.get('Volume relatif','')}",
+                      ""
+                  ]
+              msg = EmailMessage()
+              msg["Subject"] = f"Scanner EMA – {len(new_rows)} nouveau(x) signal(aux) confirmé(s)"
+              msg["From"] = user
+              msg["To"] = user
+              msg.set_content("\\n".join(lines))
+              with smtplib.SMTP_SSL("smtp.gmail.com", 465, timeout=30) as smtp:
+                  smtp.login(user, password)
+                  smtp.send_message(msg)
+              state["sent"] = sorted(previous | new_keys)
+              state_path.write_text(json.dumps(state, indent=2), encoding="utf-8")
+              print(f"E-mail envoyé : {len(new_rows)} nouveau(x) signal(aux).")
+          else:
+              print("Aucun nouveau signal confirmé : aucun e-mail envoyé.")
+              state["sent"] = sorted(previous | keys)
+              state_path.write_text(json.dumps(state, indent=2), encoding="utf-8")
+          PY
+
+      - name: Enregistrer l'historique anti-doublon
+        if: success()
+        run: |
+          if git diff --quiet -- .scanner_ema_alertes.json; then
+            echo "Historique inchangé."
+          else
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add .scanner_ema_alertes.json
+            git commit -m "Update EMA alert history"
+            git push
+          fi
 
       - name: Publier les résultats et graphiques
         if: always()

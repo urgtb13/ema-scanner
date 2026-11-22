@@ -1,0 +1,9 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="theme-color" content="#101827"><link rel="manifest" href="manifest.json"><link rel="stylesheet" href="style.css"><title>Scanner EMA</title></head>
+<body><header><div class="brand"><span class="logo">EMA</span><div><h1>Scanner EMA</h1><small>V24 · SBF 120</small></div></div><button id="refresh" aria-label="Actualiser">↻</button></header>
+<main><section class="intro"><p class="eyebrow">TABLEAU DE BORD</p><h2>Bonjour</h2><p id="updated">Résultats du dernier scan</p></section>
+<div class="stats"><article class="bull"><span>Haussiers confirmés</span><strong id="bull">—</strong></article><article class="bear"><span>Baissiers confirmés</span><strong id="bear">—</strong></article><article class="forming"><span>En formation</span><strong id="forming">—</strong></article></div>
+<div class="tabs"><button class="active" data-tab="confirmed">Confirmés</button><button data-tab="forming">En formation</button><button data-tab="all">Tous</button></div>
+<input id="search" type="search" placeholder="Rechercher une société ou un ticker">
+<div id="list" class="list"><div class="empty">L'interface est prête.<br>Les résultats réels seront connectés au scanner dans la prochaine étape.</div></div>
+<footer>Scanner EMA 15/30 · Signaux techniques, pas un conseil d'investissement.</footer></main><script src="app.js"></script></body></html>

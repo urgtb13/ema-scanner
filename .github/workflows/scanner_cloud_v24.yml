@@ -113,6 +113,28 @@ jobs:
           if not user or not password:
               raise SystemExit("Secrets EMAIL_USER ou EMAIL_PASSWORD manquants.")
 
+          def send_gmail(message):
+              # Essayer SSL direct puis STARTTLS si le port 465 est indisponible.
+              errors = []
+              for mode in ("ssl", "starttls"):
+                  try:
+                      if mode == "ssl":
+                          with smtplib.SMTP_SSL("smtp.gmail.com", 465, timeout=30) as smtp:
+                              smtp.login(user, password)
+                              smtp.send_message(message)
+                      else:
+                          with smtplib.SMTP("smtp.gmail.com", 587, timeout=30) as smtp:
+                              smtp.ehlo()
+                              smtp.starttls()
+                              smtp.ehlo()
+                              smtp.login(user, password)
+                              smtp.send_message(message)
+                      print(f"E-mail envoyé via Gmail ({mode}).")
+                      return
+                  except Exception as exc:
+                      errors.append(f"{mode}: {type(exc).__name__}: {exc}")
+              raise RuntimeError("Échec de l'envoi Gmail. " + " | ".join(errors))
+
           if first_run:
               state_path.write_text(json.dumps({"sent": sorted(keys)}, indent=2), encoding="utf-8")
               msg = EmailMessage()
@@ -120,9 +142,7 @@ jobs:
               msg["From"] = user
               msg["To"] = user
               msg.set_content("Le scanner EMA V24 est connecté à Gmail. Les alertes seront envoyées uniquement pour les nouveaux signaux confirmés.")
-              with smtplib.SMTP_SSL("smtp.gmail.com", 465, timeout=30) as smtp:
-                  smtp.login(user, password)
-                  smtp.send_message(msg)
+              send_gmail(msg)
               print("E-mail de test envoyé. Historique initialisé.")
           elif new_keys:
               new_rows = [r for r in confirmed if "|".join([r.get("Ticker",""),r.get("Sens",""),r.get("Date croisement","")]) in new_keys]
@@ -157,9 +177,7 @@ jobs:
                           if p.is_file():
                               z.write(p, arcname=str(p.relative_to("app")))
               msg.add_attachment(bundle.read_bytes(), maintype="application", subtype="zip", filename="graphiques_scanner_ema_v24.zip")
-              with smtplib.SMTP_SSL("smtp.gmail.com", 465, timeout=30) as smtp:
-                  smtp.login(user, password)
-                  smtp.send_message(msg)
+              send_gmail(msg)
               state["sent"] = sorted(previous | new_keys)
               state_path.write_text(json.dumps(state, indent=2), encoding="utf-8")
               print(f"E-mail envoyé : {len(new_rows)} nouveau(x) signal(aux).")

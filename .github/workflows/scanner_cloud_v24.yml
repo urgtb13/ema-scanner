@@ -80,7 +80,9 @@ jobs:
           PY
 
       - name: Préparer et envoyer les alertes e-mail
+        id: email
         if: success()
+        continue-on-error: true
         env:
           EMAIL_USER: ${{ secrets.EMAIL_USER }}
           EMAIL_PASSWORD: ${{ secrets.EMAIL_PASSWORD }}
@@ -168,7 +170,7 @@ jobs:
           PY
 
       - name: Enregistrer l'historique anti-doublon
-        if: success()
+        if: success() && steps.email.outcome == 'success'
         run: |
           if git diff --quiet -- .scanner_ema_alertes.json app/data.json; then
             echo "Historique inchangé."

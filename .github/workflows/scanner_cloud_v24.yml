@@ -136,13 +136,13 @@ jobs:
               raise RuntimeError("Échec de l'envoi Gmail. " + " | ".join(errors))
 
           if first_run:
-              state_path.write_text(json.dumps({"sent": sorted(keys)}, indent=2), encoding="utf-8")
               msg = EmailMessage()
               msg["Subject"] = "Scanner EMA – configuration e-mail réussie"
               msg["From"] = user
               msg["To"] = user
               msg.set_content("Le scanner EMA V24 est connecté à Gmail. Les alertes seront envoyées uniquement pour les nouveaux signaux confirmés.")
               send_gmail(msg)
+              state_path.write_text(json.dumps({"sent": sorted(keys)}, indent=2), encoding="utf-8")
               print("E-mail de test envoyé. Historique initialisé.")
           elif new_keys:
               new_rows = [r for r in confirmed if "|".join([r.get("Ticker",""),r.get("Sens",""),r.get("Date croisement","")]) in new_keys]

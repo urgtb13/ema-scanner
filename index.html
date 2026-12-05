@@ -25,8 +25,8 @@ footer{color:var(--muted);font-size:.85rem;margin-top:24px}
 <button id="fetch" type="button">Récupérer les cours automatiquement (6 mois)</button>
 <div id="fetchstatus" class="small" aria-live="polite"></div>
 <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
-<div><label for="fast">EMA courte</label><input id="fast" type="number" min="2" max="100" value="9"></div>
-<div><label for="slow">EMA longue</label><input id="slow" type="number" min="3" max="300" value="21"></div>
+<div><label for="fast">EMA courte</label><input id="fast" type="number" min="2" max="100" value="15"></div>
+<div><label for="slow">EMA longue</label><input id="slow" type="number" min="3" max="300" value="30"></div>
 </div>
 <label for="prices">Cours de clôture (du plus ancien au plus récent)</label>
 <textarea id="prices" placeholder="Les clôtures récupérées apparaîtront ici. Vous pouvez aussi coller vos cours manuellement, un par ligne."></textarea>
@@ -36,9 +36,9 @@ footer{color:var(--muted);font-size:.85rem;margin-top:24px}
 </div>
 <div class="card">
 <h2>Scanner multi-valeurs</h2>
-<label for="tickers">Symboles à analyser (un par ligne ou séparés par des virgules)</label>
+<label for="tickers">Univers à analyser (tickers Yahoo Finance, un par ligne)</label><button id="preset" class="secondary" type="button">Charger la liste SBF 120</button>
 <textarea id="tickers" style="min-height:110px" placeholder="AAPL&#10;MSFT&#10;NVDA&#10;AIR.PA"></textarea>
-<p class="small">Récupération automatique de l'historique quotidien sur 6 mois. Maximum 20 symboles par lancement.</p>
+<p class="small">Récupération automatique de l'historique quotidien sur 6 mois. Jusqu’à 120 symboles par lancement. La liste préchargée est indicative : les tickers Yahoo peuvent évoluer.</p>
 <button id="batch" type="button">Scanner toute la liste</button>
 <div id="batchstatus" class="small" aria-live="polite"></div>
 <div id="batchoutput"></div>
@@ -151,9 +151,11 @@ async function fetchBatchCloses(symbol){
  }
  throw lastError||Error('Échec réseau/proxy');
 }
+const SBF120_YAHOO=["ABVX.PA","AC.PA","ADP.PA","AF.PA","AI.PA","AIR.PA","ALO.PA","ALT.PA","AMUN.PA","APAM.AS","MT.AS","ARGAN.PA","AKE.PA","ATOS.PA","CS.PA","AYV.PA","BB.PA","BIM.PA","BNP.PA","BOL.PA","EN.PA","BVI.PA","CAP.PA","CARM.PA","CA.PA","CLARI.PA","COFA.PA","COV.PA","ACA.PA","BN.PA","DSY.PA","DBG.PA","EDEN.PA","FGR.PA","ELIS.PA","EMEIS.PA","ENGI.PA","ERA.PA","EL.PA","RF.PA","GTT.PA","GFC.PA","GET.PA","GNFT.PA","GLE.PA","HO.PA","RMS.PA","ICAD.PA","IMY.PA","IPS.PA","IPN.PA","JCQ.PA","KER.PA","LI.PA","MC.PA","MAU.PA","MERY.PA","MRN.PA","MMT.PA","NEX.PA","NXI.PA","OPM.PA","ORA.PA","PLNW.PA","RI.PA","PUB.PA","RCO.PA","RNO.PA","RXL.PA","RUBIS.PA","SAF.PA","SGO.PA","SAN.PA","DIM.PA","SU.PA","SCR.PA","SK.PA","SW.PA","SOI.PA","SOP.PA","SPIE.PA","TEP.PA","TF1.PA","TTE.PA","UBI.PA","URW.PA","VLO.PA","VK.PA","VCT.PA","VIE.PA","VRLA.PA","DG.PA","VIRP.PA","VIRI.PA","VIV.PA","VU.PA","MF.PA","WLN.PA","ALD.PA","BEN.PA","BOUY.PA","BURE.PA","DASS.PA","DAVA.PA","EIFF.PA","EXA.PA","FDJU.PA","FORVIA.PA","GEC.PA","KLE.PA","LEGR.PA","LNA.PA","M6.PA","ML.PA","NEOEN.PA","NHOA.PA","ODET.PA","POM.PA","PS.PA","RAY.PA"];
+document.getElementById('preset').addEventListener('click',()=>{document.getElementById('tickers').value=SBF120_YAHOO.join('\n');document.getElementById('batchstatus').textContent=SBF120_YAHOO.length+' symboles préchargés. Vérifiez les suffixes Yahoo Finance avant le scan.'});
 document.getElementById('batch').addEventListener('click',async()=>{
  const raw=document.getElementById('tickers').value;
- const symbols=[...new Set(raw.split(/[\s,;]+/).map(x=>x.trim().toUpperCase()).filter(Boolean))].slice(0,20);
+ const symbols=[...new Set(raw.split(/[\s,;]+/).map(x=>x.trim().toUpperCase()).filter(Boolean))].slice(0,120);
  const status=document.getElementById('batchstatus'),out=document.getElementById('batchoutput'),button=document.getElementById('batch');
  const fastPeriod=Number(document.getElementById('fast').value),slowPeriod=Number(document.getElementById('slow').value);
  if(!symbols.length){status.textContent='Saisissez au moins un ticker.';return}

@@ -153,7 +153,7 @@ async function fetchBatchCloses(symbol){
 }
 document.getElementById('batch').addEventListener('click',async()=>{
  const raw=document.getElementById('tickers').value;
- const symbols=[...new Set(raw.split(/[\\s,;]+/).map(x=>x.trim().toUpperCase()).filter(Boolean))].slice(0,20);
+ const symbols=[...new Set(raw.split(/[\s,;]+/).map(x=>x.trim().toUpperCase()).filter(Boolean))].slice(0,20);
  const status=document.getElementById('batchstatus'),out=document.getElementById('batchoutput'),button=document.getElementById('batch');
  const fastPeriod=Number(document.getElementById('fast').value),slowPeriod=Number(document.getElementById('slow').value);
  if(!symbols.length){status.textContent='Saisissez au moins un ticker.';return}

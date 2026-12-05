@@ -48,16 +48,22 @@ function runScan(){
  if(!Number.isInteger(f)||!Number.isInteger(s)||f<2||s<3||f>=s){out.innerHTML='<div class="result">Choisissez une EMA courte entière, supérieure ou égale à 2 et inférieure à l’EMA longue.</div>';return}
  if(vals.some(v=>!Number.isFinite(v)||v<=0)||vals.length<s){out.innerHTML='<div class="result">Données insuffisantes ou invalides. Saisissez au moins '+s+' clôtures positives.</div>';return}
  const ef=ema(vals,f),es=ema(vals,s),n=vals.length;
- let signal='Aucun croisement récent détecté',cls='neutral';
- if(ef[n-2]!=null&&es[n-2]!=null&&ef[n-1]!=null&&es[n-1]!=null){
-  if(ef[n-2]<=es[n-2]&&ef[n-1]>es[n-1]){signal='CROISEMENT HAUSSIER — signal potentiel';cls='buy'}
-  else if(ef[n-2]>=es[n-2]&&ef[n-1]<es[n-1]){signal='CROISEMENT BAISSIER — signal potentiel';cls='sell'}
-  else signal=ef[n-1]>es[n-1]?'EMA courte au-dessus de l’EMA longue (biais haussier)':'EMA courte sous l’EMA longue (biais baissier)';
+ let signal='Aucun croisement sur les dernières séances',cls='neutral',trend='Indéterminé',lastCross=null;
+ if(ef[n-1]!=null&&es[n-1]!=null)trend=ef[n-1]>es[n-1]?'EMA courte au-dessus de l’EMA longue (biais haussier)':ef[n-1]<es[n-1]?'EMA courte sous l’EMA longue (biais baissier)':'EMA courte égale à l’EMA longue';
+ for(let i=1;i<n;i++){
+  if(ef[i-1]==null||es[i-1]==null||ef[i]==null||es[i]==null)continue;
+  if(ef[i-1]<=es[i-1]&&ef[i]>es[i])lastCross={i,direction:'haussier'};
+  else if(ef[i-1]>=es[i-1]&&ef[i]<es[i])lastCross={i,direction:'baissier'};
+ }
+ if(lastCross){
+  const ago=n-1-lastCross.i;
+  if(ago<=5){signal='Croisement '+lastCross.direction+' il y a '+ago+' séance(s)';cls=lastCross.direction==='haussier'?'buy':'sell'}
+  else signal='Dernier croisement '+lastCross.direction+' il y a '+ago+' séance(s)';
  }
  const fmt=x=>x==null?'—':x.toFixed(4);
  let rows='';for(let i=Math.max(0,n-5);i<n;i++)rows+='<tr><td>'+(i+1)+'</td><td>'+vals[i].toFixed(4)+'</td><td>'+fmt(ef[i])+'</td><td>'+fmt(es[i])+'</td></tr>';
  const safeTicker=ticker.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
- out.innerHTML='<div class="result"><div><strong>'+safeTicker+'</strong></div><div class="signal '+cls+'">'+signal+'</div><p>Dernière clôture : '+vals[n-1].toFixed(4)+'</p><p>EMA '+f+' : '+fmt(ef[n-1])+' · EMA '+s+' : '+fmt(es[n-1])+'</p><h3>Dernières valeurs</h3><div style="overflow-x:auto"><table><thead><tr><th>Index</th><th>Clôture</th><th>EMA '+f+'</th><th>EMA '+s+'</th></tr></thead><tbody>'+rows+'</tbody></table></div></div>';
+ out.innerHTML='<div class="result"><div><strong>'+safeTicker+'</strong></div><div class="signal '+cls+'">'+signal+'</div><p>Situation actuelle : '+trend+'</p><p>Dernière clôture : '+vals[n-1].toFixed(4)+'</p><p>EMA '+f+' : '+fmt(ef[n-1])+' · EMA '+s+' : '+fmt(es[n-1])+'</p><h3>Dernières valeurs</h3><div style="overflow-x:auto"><table><thead><tr><th>Index</th><th>Clôture</th><th>EMA '+f+'</th><th>EMA '+s+'</th></tr></thead><tbody>'+rows+'</tbody></table></div></div>';
 }
 async function loadQuotes(launchScan=true){
  const ticker=document.getElementById('ticker').value.trim();

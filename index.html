@@ -71,7 +71,7 @@ async function loadQuotes(launchScan=true){
     const url='https://'+host+'/v8/finance/chart/'+encodeURIComponent(ticker)+'?range=6mo&interval=1d';
     // La page GitHub Pages ne peut pas appeler Yahoo Finance directement dans tous les navigateurs.
     // Le proxy CORS reçoit l’URL Yahoo encodée en paramètre.
-    const response=await fetch('https://corsproxy.io/?url='+encodeURIComponent(url),{credentials:'omit',headers:{'Accept':'application/json'}});
+    const response=await fetch('https://proxy.cors.dev/'+url,{credentials:'omit',headers:{'Accept':'application/json'}});
     if(!response.ok)throw new Error('HTTP '+response.status);
     const data=await response.json(),chart=data&&data.chart;
     if(chart&&chart.error)throw new Error(chart.error.description||'Symbole non reconnu');
@@ -86,7 +86,7 @@ async function loadQuotes(launchScan=true){
   if(launchScan)runScan();
   return true;
  }catch(e){
-  status.textContent='Chargement automatique impossible : '+(e.message||'erreur réseau')+'. Le proxy public ou Yahoo Finance peut être indisponible (limitation temporaire). Vous pouvez coller les clôtures manuellement.';
+  status.textContent='Chargement automatique impossible : '+(e.message||'erreur réseau')+'. Le proxy CORS ou Yahoo Finance peut refuser la requête (HTTP, limitation ou indisponibilité). Vous pouvez coller les clôtures manuellement.';
   return false;
  }finally{button.disabled=false}
 }

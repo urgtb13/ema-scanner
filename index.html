@@ -34,6 +34,15 @@ footer{color:var(--muted);font-size:.85rem;margin-top:24px}
 <button id="scan" type="button">Lancer le diagnostic</button>
 <div id="output" aria-live="polite"></div>
 </div>
+<div class="card">
+<h2>Scanner multi-valeurs</h2>
+<label for="tickers">Symboles à analyser (un par ligne ou séparés par des virgules)</label>
+<textarea id="tickers" style="min-height:110px" placeholder="AAPL&#10;MSFT&#10;NVDA&#10;AIR.PA"></textarea>
+<p class="small">Récupération automatique de l'historique quotidien sur 6 mois. Maximum 20 symboles par lancement.</p>
+<button id="batch" type="button">Scanner toute la liste</button>
+<div id="batchstatus" class="small" aria-live="polite"></div>
+<div id="batchoutput"></div>
+</div>
 <div class="card"><h2>Mode d'emploi</h2><ol><li>Saisissez le symbole boursier reconnu par Yahoo Finance (par exemple AAPL ou AIR.PA).</li><li>Appuyez sur « Récupérer les cours automatiquement » ; les clôtures quotidiennes des six derniers mois sont chargées.</li><li>Réglez les EMA puis lancez le diagnostic. Vous pouvez aussi saisir les cours manuellement si le chargement automatique échoue.</li></ol><p class="small">La récupération interroge directement l'API publique de Yahoo Finance depuis votre navigateur, sans clé API ni serveur intermédiaire. Cela nécessite Internet et peut être bloqué selon le navigateur, le réseau ou Yahoo Finance. Dans ce cas, utilisez la saisie manuelle. Les symboles doivent correspondre à ceux de Yahoo Finance (ex. suffixe .PA pour Paris).</p></div>
 <footer>Outil pédagogique d'analyse technique. Un croisement EMA n'est pas une garantie de performance ni un conseil d'investissement. Cotations fournies par Yahoo Finance ; vérifier leur disponibilité et leur fraîcheur.</footer>
 </main>
@@ -120,5 +129,56 @@ document.getElementById('scan').addEventListener('click',async()=>{
   if(ok){runScan();return}
  }
  runScan();
+});
+
+async function fetchBatchCloses(symbol){
+ const yahoo='https://query1.finance.yahoo.com/v8/finance/chart/'+encodeURIComponent(symbol)+'?range=6mo&interval=1d';
+ let lastError=null;
+ const proxies=['https://corsproxy.io/?url='+encodeURIComponent(yahoo),'https://api.allorigins.win/raw?url='+encodeURIComponent(yahoo)];
+ for(const proxyUrl of proxies){
+  try{
+   const response=await fetch(proxyUrl,{credentials:'omit',headers:{Accept:'application/json'}});
+   if(!response.ok)throw Error('HTTP '+response.status);
+   const data=await response.json();
+   if(data&&data.chart&&data.chart.error)throw Error(data.chart.error.description||'Symbole refusé');
+   const result=data&&data.chart&&data.chart.result&&data.chart.result[0];
+   const quote=result&&result.indicators&&result.indicators.quote&&result.indicators.quote[0];
+   const closes=quote&&quote.close;
+   const values=(closes||[]).filter(v=>Number.isFinite(v)&&v>0);
+   if(values.length)return values;
+   throw Error('Aucune clôture renvoyée');
+  }catch(err){lastError=err}
+ }
+ throw lastError||Error('Échec réseau/proxy');
+}
+document.getElementById('batch').addEventListener('click',async()=>{
+ const raw=document.getElementById('tickers').value;
+ const symbols=[...new Set(raw.split(/[\\s,;]+/).map(x=>x.trim().toUpperCase()).filter(Boolean))].slice(0,20);
+ const status=document.getElementById('batchstatus'),out=document.getElementById('batchoutput'),button=document.getElementById('batch');
+ const fastPeriod=Number(document.getElementById('fast').value),slowPeriod=Number(document.getElementById('slow').value);
+ if(!symbols.length){status.textContent='Saisissez au moins un ticker.';return}
+ if(!Number.isInteger(fastPeriod)||!Number.isInteger(slowPeriod)||fastPeriod<2||fastPeriod>=slowPeriod){status.textContent='Vérifiez les périodes EMA : courte < longue.';return}
+ button.disabled=true;out.innerHTML='';const results=[];
+ try{
+  for(let k=0;k<symbols.length;k++){
+   const symbol=symbols[k];status.textContent='Récupération et calcul '+(k+1)+'/'+symbols.length+' : '+symbol;
+   try{
+    const closes=await fetchBatchCloses(symbol);
+    if(closes.length<slowPeriod)throw Error('Historique trop court ('+closes.length+' cours)');
+    const eFast=ema(closes,fastPeriod),eSlow=ema(closes,slowPeriod),last=closes.length-1;
+    let crossing='Aucun croisement récent',crossIndex=-1,crossDir='';
+    for(let i=1;i<closes.length;i++){
+     if(eFast[i-1]==null||eSlow[i-1]==null||eFast[i]==null||eSlow[i]==null)continue;
+     if(eFast[i-1]<=eSlow[i-1]&&eFast[i]>eSlow[i]){crossIndex=i;crossDir='haussier'}
+     else if(eFast[i-1]>=eSlow[i-1]&&eFast[i]<eSlow[i]){crossIndex=i;crossDir='baissier'}
+    }
+    if(crossIndex>=0){const age=last-crossIndex;crossing='Croisement '+crossDir+' ( '+age+' séance(s) )'}
+    results.push({symbol,close:closes[last],ef:eFast[last],es:eSlow[last],trend:eFast[last]>eSlow[last]?'Haussier':eFast[last]<eSlow[last]?'Baissier':'Neutre',crossing,ok:true});
+   }catch(err){results.push({symbol,ok:false,error:err.message||'Erreur de récupération'})}
+  }
+  const esc=v=>String(v).replace(/[&<>"]/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[ch]));
+  out.innerHTML='<div class="result" style="overflow-x:auto"><table><thead><tr><th>Ticker</th><th>Biais EMA</th><th>Clôture</th><th>EMA '+fastPeriod+'</th><th>EMA '+slowPeriod+'</th><th>Dernier croisement</th></tr></thead><tbody>'+results.map(r=>'<tr><td>'+esc(r.symbol)+'</td><td>'+(r.ok?esc(r.trend):'Erreur')+'</td><td>'+(r.ok?r.close.toFixed(2):esc(r.error))+'</td><td>'+(r.ok?r.ef.toFixed(2):'—')+'</td><td>'+(r.ok?r.es.toFixed(2):'—')+'</td><td>'+(r.ok?esc(r.crossing):'—')+'</td></tr>').join('')+'</tbody></table></div>';
+  status.textContent='Scan terminé : '+results.filter(r=>r.ok).length+' succès sur '+symbols.length+' symboles. Si tous échouent, Yahoo ou les proxys CORS sont probablement inaccessibles depuis le navigateur.';
+ }finally{button.disabled=false}
 });
 </script></body></html>

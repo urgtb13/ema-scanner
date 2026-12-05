@@ -79,7 +79,7 @@ async function loadQuotes(launchScan=true){
   const closes=result&&result.indicators&&result.indicators.quote&&result.indicators.quote[0]&&result.indicators.quote[0].close;
   const values=(closes||[]).filter(v=>Number.isFinite(v)&&v>0);
   if(!values.length)throw lastError||new Error('Aucune clôture disponible pour ce symbole.');
-  document.getElementById('prices').value=values.map(v=>Number(v.toFixed(6))).join('\\n');
+  document.getElementById('prices').value=values.map(v=>Number(v.toFixed(6))).join('\n');
   status.textContent=values.length+' clôtures chargées automatiquement, de la plus ancienne à la plus récente.';
   if(launchScan)runScan();
   return true;
@@ -92,7 +92,7 @@ document.getElementById('fetch').addEventListener('click',()=>loadQuotes(true));
 document.getElementById('scan').addEventListener('click',async()=>{
  const slow=Number(document.getElementById('slow').value);
  const prices=document.getElementById('prices').value.trim();
- const count=prices?prices.split(/[\\s,;]+/).filter(Boolean).length:0;
+ const count=prices?prices.split(/[\s,;]+/).filter(Boolean).length:0;
  if(count<slow && document.getElementById('ticker').value.trim()){
   const ok=await loadQuotes(false);
   if(ok){runScan();return}

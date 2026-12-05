@@ -1,33 +1,14 @@
 <!doctype html>
-<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>EMA Scanner multi-valeurs</title><meta name="description" content="Scanner multi-actions des croisements EMA 15/30">
-<style>
-:root{color-scheme:dark;--bg:#0b1220;--card:#121d30;--muted:#9fb0c9;--line:#263750;--accent:#65b5ff}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:#eef4ff;font:16px/1.5 system-ui}main{max-width:1100px;margin:auto;padding:22px 15px 48px}h1{font-size:2rem;margin:0}p{color:var(--muted)}.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;margin:18px 0}
-label{display:block;font-weight:650;margin:12px 0 6px}input,textarea,select{width:100%;padding:12px;border:1px solid #344964;border-radius:10px;background:#0b1423;color:#fff;font:inherit}textarea{min-height:180px}button{border:0;border-radius:10px;padding:13px 18px;background:var(--accent);color:#061324;font-weight:800;font:inherit;cursor:pointer;margin:8px 0;width:100%}button.secondary{background:#263b57;color:#eef4ff}button:disabled{opacity:.55}.small{font-size:.9rem}.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.status{padding:10px;background:#0b1423;border-radius:10px;margin-top:10px}.tablewrap{overflow-x:auto}table{width:100%;border-collapse:collapse;min-width:720px;font-size:.92rem}th,td{text-align:right;padding:9px;border-bottom:1px solid var(--line)}th:first-child,td:first-child{text-align:left}.up{color:#5ce0a0}.down{color:#ff8585}.warn{color:#ffd27a}footer{color:var(--muted);font-size:.85rem;margin-top:20px}
-</style></head><body><main>
-<h1>EMA Scanner — multi-valeurs</h1><p>Analyse automatique d’un univers d’actions : récupération des clôtures, calcul EMA et détection du dernier croisement.</p>
-<div class="card"><h2>Univers à scanner</h2>
-<label for="symbols">Tickers Yahoo Finance (un par ligne, ou séparés par virgules)</label>
-<textarea id="symbols" placeholder="AIR.PA&#10;MC.PA&#10;SAN.PA"></textarea>
-<button id="preset" class="secondary">Charger une liste indicative SBF 120</button>
-<div class="grid"><div><label for="fast">EMA courte</label><input id="fast" type="number" min="2" max="100" value="15"></div><div><label for="slow">EMA longue</label><input id="slow" type="number" min="3" max="300" value="30"></div></div>
-<button id="scan">Scanner toutes les valeurs automatiquement</button><div id="status" class="status" aria-live="polite">Prêt. Choisissez ou collez votre univers, puis lancez le scan.</div>
-</div>
-<div class="card"><h2>Résultats</h2><p id="summary">Les résultats apparaîtront ici.</p><div class="tablewrap"><table><thead><tr><th>Ticker</th><th>Signal récent</th><th>Biais actuel</th><th>Clôture</th><th>EMA courte</th><th>EMA longue</th><th>Dernier croisement</th></tr></thead><tbody id="results"></tbody></table></div></div>
-<div class="card"><h2>Pourquoi certains cours peuvent échouer ?</h2><p>Le site GitHub Pages ne possède pas de serveur : Yahoo Finance bloque souvent les requêtes directes du navigateur (CORS). Ce scanner tente deux proxys publics. Ceux-ci peuvent être indisponibles, ralentis ou limiter les requêtes. Les symboles doivent être ceux de Yahoo Finance (suffixe .PA pour Paris). Les échecs sont signalés ligne par ligne plutôt que présentés comme des signaux.</p></div>
-<footer>Outil pédagogique, pas un conseil d’investissement. Les données peuvent être différées ou indisponibles. Vérifiez les cotations et les signaux avant toute décision.</footer>
-</main><script>
-const SBF120=["ABVX.PA","AC.PA","ADP.PA","AF.PA","AI.PA","AIR.PA","ALO.PA","ALT.PA","AMUN.PA","APAM.AS","MT.AS","ARGAN.PA","AKE.PA","ATOS.PA","CS.PA","AYV.PA","BB.PA","BIM.PA","BNP.PA","BOL.PA","EN.PA","BVI.PA","CAP.PA","CARM.PA","CA.PA","CLARI.PA","COFA.PA","COV.PA","ACA.PA","BN.PA","DSY.PA","DBG.PA","EDEN.PA","FGR.PA","ELIS.PA","EMEIS.PA","ENGI.PA","ERA.PA","EL.PA","RF.PA","GTT.PA","GFC.PA","GET.PA","GNFT.PA","GLE.PA","HO.PA","RMS.PA","ICAD.PA","IMY.PA","IPS.PA","IPN.PA","JCQ.PA","KER.PA","LI.PA","MC.PA","MAU.PA","MERY.PA","MRN.PA","MMT.PA","NEX.PA","NXI.PA","OPM.PA","ORA.PA","PLNW.PA","RI.PA","PUB.PA","RCO.PA","RNO.PA","RXL.PA","RUBIS.PA","SAF.PA","SGO.PA","SAN.PA","DIM.PA","SU.PA","SCR.PA","SK.PA","SW.PA","SOI.PA","SOP.PA","SPIE.PA","TEP.PA","TF1.PA","TTE.PA","UBI.PA","URW.PA","VLO.PA","VK.PA","VCT.PA","VIE.PA","VRLA.PA","DG.PA","VIRP.PA","VIRI.PA","VIV.PA","VU.PA","MF.PA","WLN.PA","ALD.PA","BEN.PA","BOUY.PA","BURE.PA","DASS.PA","DAVA.PA","EIFF.PA","EXA.PA","FDJU.PA","FORVIA.PA","GEC.PA","KLE.PA","LEGR.PA","LNA.PA","M6.PA","ML.PA","NEOEN.PA","NHOA.PA","ODET.PA","POM.PA","PS.PA","RAY.PA"];
-const $=id=>document.getElementById(id);
-$("preset").onclick=()=>{$("symbols").value=[...new Set(SBF120)].join("\n");$("status").textContent="Liste indicative chargée ("+[...new Set(SBF120)].length+" symboles). Elle peut contenir des tickers obsolètes ou hors composition actuelle : vérifiez-la."};
-function ema(a,p){if(a.length<p)return[];let out=Array(a.length).fill(null),alpha=2/(p+1),seed=a.slice(0,p).reduce((x,y)=>x+y,0)/p;out[p-1]=seed;for(let i=p;i<a.length;i++)out[i]=a[i]*alpha+out[i-1]*(1-alpha);return out}
-async function quotes(symbol){const yahoo="https://query1.finance.yahoo.com/v8/finance/chart/"+encodeURIComponent(symbol)+"?range=6mo&interval=1d";let last;
-const proxies=["https://api.allorigins.win/raw?url="+encodeURIComponent(yahoo),"https://corsproxy.io/?url="+encodeURIComponent(yahoo),"https://api.codetabs.com/v1/proxy?quest="+encodeURIComponent(yahoo)];
-for(const u of proxies){for(let attempt=0;attempt<2;attempt++){let controller=new AbortController(),timer=setTimeout(()=>controller.abort(),15000);try{const r=await fetch(u,{headers:{Accept:"application/json"},credentials:"omit",signal:controller.signal});if(!r.ok)throw Error("HTTP "+r.status);const j=await r.json();if(j?.chart?.error)throw Error(j.chart.error.description||"Ticker refusé");const q=j?.chart?.result?.[0]?.indicators?.quote?.[0]?.close;const a=(q||[]).filter(x=>Number.isFinite(x)&&x>0);if(a.length)return a;throw Error("Aucun cours reçu")}catch(e){last=e}finally{clearTimeout(timer)}if(attempt===0)await new Promise(r=>setTimeout(r,700))}}throw last||Error("Erreur réseau")}
-function esc(s){return String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]))}
-$("scan").onclick=async()=>{let syms=[...new Set($("symbols").value.split(/[\s,;]+/).map(x=>x.trim().toUpperCase()).filter(Boolean))].slice(0,120),f=+$("fast").value,s=+$("slow").value;if(!syms.length){$("status").textContent="Entrez au moins un ticker.";return}if(!Number.isInteger(f)||!Number.isInteger(s)||f<2||f>=s){$("status").textContent="Paramètres EMA invalides : période courte doit être < période longue.";return}
-$("scan").disabled=true;$("results").innerHTML="";$("summary").textContent="Scan en cours…";let res=[],done=0;const worker=async()=>{while(true){let i=done++;if(i>=syms.length)return;let t=syms[i];$("status").textContent="Récupération et calcul "+Math.min(done,syms.length)+"/"+syms.length+" — "+t;try{let a=await quotes(t);if(a.length<s)throw Error("Historique trop court");let x=ema(a,f),y=ema(a,s),n=a.length,lastCross=-1,dir="";for(let k=1;k<n;k++){if(x[k-1]==null||y[k-1]==null)continue;if(x[k-1]<=y[k-1]&&x[k]>y[k]){lastCross=k;dir="haussier"}else if(x[k-1]>=y[k-1]&&x[k]<y[k]){lastCross=k;dir="baissier"}}
-let age=lastCross<0?null:n-1-lastCross;res.push({t,ok:true,close:a[n-1],ef:x[n-1],el:y[n-1],bias:x[n-1]>y[n-1]?"Haussier":x[n-1]<y[n-1]?"Baissier":"Neutre",cross:lastCross<0?"Aucun sur période":dir+" · "+age+" séance(s)",recent:age!==null&&age<=5,dir,age})}catch(e){res.push({t,ok:false,error:e.message||"Erreur"})} }};
-try{await Promise.all(Array.from({length:Math.min(2,syms.length)},worker));res.sort((a,b)=>(b.recent?1:0)-(a.recent?1:0)||(a.ok?0:1)-(b.ok?0:1));$("results").innerHTML=res.map(r=>r.ok?'<tr><td><b>'+esc(r.t)+'</b></td><td class="'+(r.recent?(r.dir==="haussier"?"up":"down"):"")+'">'+(r.recent?"⚡ ":"")+esc(r.cross)+'</td><td>'+r.bias+'</td><td>'+r.close.toFixed(2)+'</td><td>'+r.ef.toFixed(2)+'</td><td>'+r.el.toFixed(2)+'</td><td>'+esc(r.age===null?"—":r.dir)+'</td></tr>':'<tr><td>'+esc(r.t)+'</td><td colspan="6" class="warn">Échec récupération : '+esc(r.error)+'</td></tr>').join("");let ok=res.filter(r=>r.ok).length,signals=res.filter(r=>r.ok&&r.recent).length;$("summary").textContent=signals+" croisement(s) dans les 5 dernières séances · "+ok+" valeurs calculées sur "+syms.length+" demandées.";$("status").textContent="Scan terminé. "+ok+"/"+syms.length+" cours récupérés. Les erreurs individuelles sont affichées dans le tableau."}finally{$("scan").disabled=false}};
-</script></body></html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="refresh" content="0;url=app/">
+<title>EMA Scanner — tableau de bord</title>
+<script>location.replace("app/");</script>
+</head>
+<body style="font:16px system-ui;background:#0b1220;color:#eef4ff;padding:2rem">
+<h1>EMA Scanner</h1>
+<p>Ouverture du tableau de bord du scanner EMA 15/30…</p>
+<p><a href="app/" style="color:#65b5ff">Accéder au tableau de bord</a></p>
+</body></html>

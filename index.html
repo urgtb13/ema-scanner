@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>EMA Scanner</title>
+<meta name="description" content="Scanner boursier EMA manuel">
+<style>
+:root{color-scheme:dark;--bg:#0b1220;--card:#121d30;--muted:#9fb0c9;--line:#263750;--accent:#65b5ff}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:#eef4ff;font:16px/1.5 system-ui,-apple-system,Segoe UI,sans-serif}
+main{max-width:850px;margin:auto;padding:24px 16px 48px}h1{margin:0;font-size:2rem}p{color:var(--muted)}.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;margin:18px 0}
+label{display:block;font-weight:650;margin:12px 0 6px}input,textarea,select{width:100%;padding:12px;border:1px solid #344964;border-radius:10px;background:#0b1423;color:#fff;font:inherit}
+textarea{min-height:180px;resize:vertical}button{border:0;border-radius:10px;padding:13px 18px;background:var(--accent);color:#061324;font-weight:800;font:inherit;cursor:pointer;margin-top:14px;width:100%}
+.small{font-size:.9rem}.result{padding:14px;border-radius:12px;margin-top:12px;background:#0b1423;border:1px solid var(--line)}.signal{font-size:1.35rem;font-weight:800}.buy{color:#5ce0a0}.sell{color:#ff8585}.neutral{color:#ffd27a}
+table{width:100%;border-collapse:collapse;font-size:.92rem}th,td{text-align:right;padding:8px;border-bottom:1px solid var(--line)}th:first-child,td:first-child{text-align:left}
+footer{color:var(--muted);font-size:.85rem;margin-top:24px}
+</style>
+</head>
+<body><main>
+<h1>EMA Scanner</h1><p>Analyse manuelle des croisements de moyennes mobiles exponentielles.</p>
+<div class="card">
+<h2>Paramètres</h2>
+<label for="ticker">Ticker / nom de l'action</label><input id="ticker" placeholder="Ex. AAPL, AIR.PA, MSFT">
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+<div><label for="fast">EMA courte</label><input id="fast" type="number" min="2" max="100" value="9"></div>
+<div><label for="slow">EMA longue</label><input id="slow" type="number" min="3" max="300" value="21"></div>
+</div>
+<label for="prices">Cours de clôture (du plus ancien au plus récent)</label>
+<textarea id="prices" placeholder="Exemple, un cours par ligne :
+101.2
+102.4
+100.8
+103.1
+..."></textarea>
+<p class="small">Collez au moins autant de clôtures que la période EMA longue. Séparateurs acceptés : retours à la ligne, virgules ou espaces. Utilisez des nombres avec un point décimal.</p>
+<button id="scan">Lancer le diagnostic</button>
+<div id="output" aria-live="polite"></div>
+</div>
+<div class="card"><h2>Mode d'emploi</h2><ol><li>Renseignez le symbole de l'action.</li><li>Copiez les clôtures historiques depuis votre source de données et collez-les, dans l'ordre chronologique.</li><li>Choisissez les périodes EMA puis appuyez sur « Lancer le diagnostic ».</li></ol><p class="small">Cette version ne télécharge pas automatiquement les cotations : elle fonctionne sans API ni site tiers et analyse uniquement les données que vous fournissez.</p></div>
+<footer>Outil pédagogique d'analyse technique. Un croisement EMA n'est pas une garantie de performance ni un conseil d'investissement.</footer>
+</main>
+<script>
+function ema(values,period){if(values.length<period)return [];const alpha=2/(period+1);let out=Array(values.length).fill(null);let seed=values.slice(0,period).reduce((a,b)=>a+b,0)/period;out[period-1]=seed;for(let i=period;i<values.length;i++)out[i]=values[i]*alpha+out[i-1]*(1-alpha);return out}
+document.getElementById('scan').addEventListener('click',()=>{
+ const ticker=document.getElementById('ticker').value.trim()||'Valeur non précisée';
+ const f=Number(document.getElementById('fast').value),s=Number(document.getElementById('slow').value);
+ const raw=document.getElementById('prices').value.trim();
+ const vals=raw.split(/[\s,;]+/).filter(Boolean).map(x=>Number(x.replace(',','.')));
+ const out=document.getElementById('output');
+ if(!Number.isInteger(f)||!Number.isInteger(s)||f<2||s<3||f>=s){out.innerHTML='<div class="result">Choisissez une EMA courte entière, supérieure ou égale à 2 et inférieure à l’EMA longue.</div>';return}
+ if(vals.some(v=>!Number.isFinite(v)||v<=0)||vals.length<s){out.innerHTML='<div class="result">Données insuffisantes ou invalides. Saisissez au moins '+s+' clôtures positives.</div>';return}
+ const ef=ema(vals,f),es=ema(vals,s),n=vals.length;
+ let signal='Aucun croisement récent détecté',cls='neutral';
+ if(ef[n-2]!=null&&es[n-2]!=null&&ef[n-1]!=null&&es[n-1]!=null){
+  if(ef[n-2]<=es[n-2]&&ef[n-1]>es[n-1]){signal='CROISEMENT HAUSSIER — signal potentiel';cls='buy'}
+  else if(ef[n-2]>=es[n-2]&&ef[n-1]<es[n-1]){signal='CROISEMENT BAISSIER — signal potentiel';cls='sell'}
+  else signal=ef[n-1]>es[n-1]?'EMA courte au-dessus de l’EMA longue (biais haussier)':'EMA courte sous l’EMA longue (biais baissier)';
+ }
+ const fmt=x=>x==null?'—':x.toFixed(4);
+ let rows='';for(let i=Math.max(0,n-5);i<n;i++)rows+='<tr><td>'+(i+1)+'</td><td>'+vals[i].toFixed(4)+'</td><td>'+fmt(ef[i])+'</td><td>'+fmt(es[i])+'</td></tr>';
+ out.innerHTML='<div class="result"><div><strong>'+ticker.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))+'</strong></div><div class="signal '+cls+'">'+signal+'</div><p>Dernière clôture : '+vals[n-1].toFixed(4)+'</p><p>EMA '+f+' : '+fmt(ef[n-1])+' · EMA '+s+' : '+fmt(es[n-1])+'</p><h3>Dernières valeurs</h3><div style="overflow-x:auto"><table><thead><tr><th>Index</th><th>Clôture</th><th>EMA '+f+'</th><th>EMA '+s+'</th></tr></thead><tbody>'+rows+'</tbody></table></div></div>';
+});
+</script></body></html>

@@ -59,26 +59,44 @@ function runScan(){
  const safeTicker=ticker.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
  out.innerHTML='<div class="result"><div><strong>'+safeTicker+'</strong></div><div class="signal '+cls+'">'+signal+'</div><p>Dernière clôture : '+vals[n-1].toFixed(4)+'</p><p>EMA '+f+' : '+fmt(ef[n-1])+' · EMA '+s+' : '+fmt(es[n-1])+'</p><h3>Dernières valeurs</h3><div style="overflow-x:auto"><table><thead><tr><th>Index</th><th>Clôture</th><th>EMA '+f+'</th><th>EMA '+s+'</th></tr></thead><tbody>'+rows+'</tbody></table></div></div>';
 }
-document.getElementById('scan').addEventListener('click',runScan);
-document.getElementById('fetch').addEventListener('click',async()=>{
+async function loadQuotes(launchScan=true){
  const ticker=document.getElementById('ticker').value.trim();
  const status=document.getElementById('fetchstatus'),button=document.getElementById('fetch');
- if(!ticker){status.textContent='Veuillez d’abord renseigner un ticker.';return}
- button.disabled=true;status.textContent='Connexion à Yahoo Finance…';
+ if(!ticker){status.textContent='Saisissez d’abord un symbole boursier (ex. AAPL ou AIR.PA).';return false}
+ button.disabled=true;status.textContent='Chargement automatique des clôtures depuis Yahoo Finance…';
  try{
-  const url='https://query1.finance.yahoo.com/v8/finance/chart/'+encodeURIComponent(ticker)+'?range=6mo&interval=1d';
-  const response=await fetch(url,{headers:{'Accept':'application/json'}});
-  if(!response.ok)throw new Error('Réponse HTTP '+response.status);
-  const data=await response.json(),chart=data&&data.chart,result=chart&&chart.result&&chart.result[0];
-  if(chart&&chart.error)throw new Error(chart.error.description||'Ticker refusé');
+  let result=null,lastError=null;
+  for(const host of ['query1.finance.yahoo.com','query2.finance.yahoo.com']){
+   try{
+    const url='https://'+host+'/v8/finance/chart/'+encodeURIComponent(ticker)+'?range=6mo&interval=1d';
+    const response=await fetch(url,{headers:{'Accept':'application/json'}});
+    if(!response.ok)throw new Error('HTTP '+response.status);
+    const data=await response.json(),chart=data&&data.chart;
+    if(chart&&chart.error)throw new Error(chart.error.description||'Symbole non reconnu');
+    result=chart&&chart.result&&chart.result[0];if(result)break;
+   }catch(e){lastError=e}
+  }
   const closes=result&&result.indicators&&result.indicators.quote&&result.indicators.quote[0]&&result.indicators.quote[0].close;
   const values=(closes||[]).filter(v=>Number.isFinite(v)&&v>0);
-  if(!values.length)throw new Error('Aucune clôture trouvée pour ce symbole.');
-  document.getElementById('prices').value=values.map(v=>Number(v.toFixed(6))).join('\n');
-  status.textContent=values.length+' clôtures chargées (du plus ancien au plus récent). Diagnostic lancé.';
-  runScan();
+  if(!values.length)throw lastError||new Error('Aucune clôture disponible pour ce symbole.');
+  document.getElementById('prices').value=values.map(v=>Number(v.toFixed(6))).join('\\n');
+  status.textContent=values.length+' clôtures chargées automatiquement, de la plus ancienne à la plus récente.';
+  if(launchScan)runScan();
+  return true;
  }catch(e){
-  status.textContent='Récupération impossible ('+(e.message||'erreur réseau')+'). Yahoo Finance peut bloquer la requête depuis ce navigateur. Essayez le ticker exact ou collez les cours manuellement.';
+  status.textContent='Chargement automatique impossible : '+(e.message||'erreur réseau')+'. Le navigateur ou Yahoo Finance peut bloquer l’accès direct. Vous pouvez coller les clôtures manuellement.';
+  return false;
  }finally{button.disabled=false}
+}
+document.getElementById('fetch').addEventListener('click',()=>loadQuotes(true));
+document.getElementById('scan').addEventListener('click',async()=>{
+ const slow=Number(document.getElementById('slow').value);
+ const prices=document.getElementById('prices').value.trim();
+ const count=prices?prices.split(/[\\s,;]+/).filter(Boolean).length:0;
+ if(count<slow && document.getElementById('ticker').value.trim()){
+  const ok=await loadQuotes(false);
+  if(ok){runScan();return}
+ }
+ runScan();
 });
 </script></body></html>

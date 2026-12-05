@@ -1,1 +1,19 @@
-{"name":"Scanner EMA 15/30","short_name":"Scanner EMA","start_url":"./index.html","display":"standalone","background_color":"#101827","theme_color":"#101827","lang":"fr","icons":[]}
+{
+  "name": "Scanner EMA V24",
+  "short_name": "Scanner EMA",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#101827",
+  "theme_color": "#101827",
+  "lang": "fr",
+  "description": "Tableau de bord des signaux EMA 15/30 du scanner V24.",
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}

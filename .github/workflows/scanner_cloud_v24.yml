@@ -1,10 +1,7 @@
-name: Scanner EMA V24 - automatique
+name: Scanner EMA V24 - diagnostic manuel
 
 on:
   workflow_dispatch:
-  schedule:
-    # 18:30 UTC : 19:30 Paris en hiver / 20:30 en été
-    - cron: "30 18 * * 1-5"
 
 permissions:
   contents: write
@@ -65,21 +62,17 @@ jobs:
               if not confirmed:
                   status = "forming"
               signals.append({
-                  "name": r.get("Société", ""),
-                  "ticker": r.get("Ticker", ""),
-                  "date": r.get("Date croisement", ""),
-                  "status": status,
-                  "ema15": r.get("EMA 15", ""),
-                  "ema30": r.get("EMA 30", ""),
-                  "close": r.get("Cours clôture", ""),
-                  "spread": r.get("Écart signé (%)", ""),
+                  "name": r.get("Société", ""), "ticker": r.get("Ticker", ""),
+                  "date": r.get("Date croisement", ""), "status": status,
+                  "ema15": r.get("EMA 15", ""), "ema30": r.get("EMA 30", ""),
+                  "close": r.get("Cours clôture", ""), "spread": r.get("Écart signé (%)", ""),
                   "volume": r.get("Volume relatif", "")
               })
           output.write_text(json.dumps({"updated": datetime.now(timezone.utc).isoformat(), "signals": signals}, ensure_ascii=False, indent=2), encoding="utf-8")
           print(f"Données dashboard générées : {len(signals)} lignes.")
           PY
 
-      - name: Préparer et envoyer les alertes e-mail
+      - name: Préparer et envoyer les alertes e-mail (si secrets configurés)
         id: email
         if: success()
         continue-on-error: true
@@ -91,116 +84,50 @@ jobs:
           import csv, json, os, smtplib
           from email.message import EmailMessage
           from pathlib import Path
-
-          csv_path = Path("app/signaux_ema_v24.csv")
-          state_path = Path(".scanner_ema_alertes.json")
-          if not csv_path.exists():
-              raise SystemExit("CSV des signaux absent : alertes annulées.")
-
-          with csv_path.open(encoding="utf-8-sig", newline="") as f:
-              rows = list(csv.DictReader(f, delimiter=";"))
-
-          confirmed = [r for r in rows if r.get("Statut") == "SIGNAL CONFIRMÉ"]
-          keys = {"|".join([r.get("Ticker",""), r.get("Sens",""), r.get("Date croisement","")]) for r in confirmed}
-
-          first_run = not state_path.exists()
-          state = json.loads(state_path.read_text(encoding="utf-8")) if not first_run else {"sent":[]}
-          previous = set(state.get("sent", []))
-          new_keys = keys - previous
-
-          user = os.environ.get("EMAIL_USER","").strip()
-          password = os.environ.get("EMAIL_PASSWORD","").strip()
+          csv_path=Path("app/signaux_ema_v24.csv")
+          state_path=Path(".scanner_ema_alertes.json")
+          if not csv_path.exists(): raise SystemExit("CSV des signaux absent : alertes annulées.")
+          with csv_path.open(encoding="utf-8-sig",newline="") as f: rows=list(csv.DictReader(f,delimiter=";"))
+          confirmed=[r for r in rows if r.get("Statut")=="SIGNAL CONFIRMÉ"]
+          keys={"|".join([r.get("Ticker",""),r.get("Sens",""),r.get("Date croisement","")]) for r in confirmed}
+          first_run=not state_path.exists()
+          state=json.loads(state_path.read_text(encoding="utf-8")) if not first_run else {"sent":[]}
+          previous=set(state.get("sent",[])); new_keys=keys-previous
+          user=os.environ.get("EMAIL_USER","").strip(); password=os.environ.get("EMAIL_PASSWORD","").strip()
           if not user or not password:
-              raise SystemExit("Secrets EMAIL_USER ou EMAIL_PASSWORD manquants.")
-
-          def send_gmail(message):
-              # Essayer SSL direct puis STARTTLS si le port 465 est indisponible.
-              errors = []
-              for mode in ("ssl", "starttls"):
+              print("Secrets Gmail absents : notifications ignorées, scan conservé.")
+              state["sent"]=sorted(previous|keys); state_path.write_text(json.dumps(state,indent=2),encoding="utf-8"); raise SystemExit(0)
+          def send(msg):
+              for mode in ("ssl","starttls"):
                   try:
-                      if mode == "ssl":
-                          with smtplib.SMTP_SSL("smtp.gmail.com", 465, timeout=30) as smtp:
-                              smtp.login(user, password)
-                              smtp.send_message(message)
+                      if mode=="ssl":
+                          with smtplib.SMTP_SSL("smtp.gmail.com",465,timeout=30) as s: s.login(user,password); s.send_message(msg)
                       else:
-                          with smtplib.SMTP("smtp.gmail.com", 587, timeout=30) as smtp:
-                              smtp.ehlo()
-                              smtp.starttls()
-                              smtp.ehlo()
-                              smtp.login(user, password)
-                              smtp.send_message(message)
-                      print(f"E-mail envoyé via Gmail ({mode}).")
+                          with smtplib.SMTP("smtp.gmail.com",587,timeout=30) as s: s.ehlo(); s.starttls(); s.ehlo(); s.login(user,password); s.send_message(msg)
                       return
-                  except Exception as exc:
-                      errors.append(f"{mode}: {type(exc).__name__}: {exc}")
-              raise RuntimeError("Échec de l'envoi Gmail. " + " | ".join(errors))
-
+                  except Exception: pass
+              raise RuntimeError("Échec envoi Gmail")
           if first_run:
-              msg = EmailMessage()
-              msg["Subject"] = "Scanner EMA – configuration e-mail réussie"
-              msg["From"] = user
-              msg["To"] = user
-              msg.set_content("Le scanner EMA V24 est connecté à Gmail. Les alertes seront envoyées uniquement pour les nouveaux signaux confirmés.")
-              send_gmail(msg)
-              state_path.write_text(json.dumps({"sent": sorted(keys)}, indent=2), encoding="utf-8")
-              print("E-mail de test envoyé. Historique initialisé.")
+              msg=EmailMessage(); msg["Subject"]="Scanner EMA – configuration e-mail"; msg["From"]=user; msg["To"]=user
+              msg.set_content("Configuration des alertes du scanner EMA."); send(msg)
           elif new_keys:
-              new_rows = [r for r in confirmed if "|".join([r.get("Ticker",""),r.get("Sens",""),r.get("Date croisement","")]) in new_keys]
-              lines = ["Nouveaux signaux EMA 15/30 confirmés :", ""]
-              for r in new_rows:
-                  lines += [
-                      f"{r.get('Société','')} ({r.get('Ticker','')})",
-                      f"Sens : {r.get('Sens','')}",
-                      f"Date du croisement : {r.get('Date croisement','')}",
-                      f"Clôture : {r.get('Cours clôture','')}",
-                      f"EMA 15 : {r.get('EMA 15','')} | EMA 30 : {r.get('EMA 30','')}",
-                      f"Écart : {r.get('Écart signé (%)','')} %",
-                      f"Pente EMA 15 : {r.get('Pente EMA15 (%/séance)','')} %/séance",
-                      f"Pente EMA 30 : {r.get('Pente EMA30 sur 5 séances (%/séance)','')} %/séance",
-                      f"Volume relatif : {r.get('Volume relatif','')}", ""
-                  ]
-              msg = EmailMessage()
-              msg["Subject"] = f"Scanner EMA – {len(new_rows)} nouveau(x) signal(aux) confirmé(s)"
-              msg["From"] = user
-              msg["To"] = user
-              msg.set_content("\n".join(lines) + "\n\nCSV et graphiques en pièces jointes.\n" + os.environ.get("GITHUB_SERVER_URL", "https://github.com") + "/" + os.environ.get("GITHUB_REPOSITORY", "") + "/actions/runs/" + os.environ.get("GITHUB_RUN_ID", ""))
-              msg.add_attachment(csv_path.read_bytes(), maintype="text", subtype="csv", filename="signaux_ema_v24.csv")
-              import zipfile
-              bundle = Path("/tmp/ema_resultats.zip")
-              with zipfile.ZipFile(bundle, "w", zipfile.ZIP_DEFLATED) as z:
-                  html_path = Path("app/tableau_ema_v24.html")
-                  if html_path.exists():
-                      z.write(html_path, arcname=html_path.name)
-                  graphs_dir = Path("app/graphiques")
-                  if graphs_dir.exists():
-                      for p in graphs_dir.rglob("*"):
-                          if p.is_file():
-                              z.write(p, arcname=str(p.relative_to("app")))
-              msg.add_attachment(bundle.read_bytes(), maintype="application", subtype="zip", filename="graphiques_scanner_ema_v24.zip")
-              send_gmail(msg)
-              state["sent"] = sorted(previous | new_keys)
-              state_path.write_text(json.dumps(state, indent=2), encoding="utf-8")
-              print(f"E-mail envoyé : {len(new_rows)} nouveau(x) signal(aux).")
-          else:
-              print("Aucun nouveau signal confirmé : aucun e-mail envoyé.")
-              state["sent"] = sorted(previous | keys)
-              state_path.write_text(json.dumps(state, indent=2), encoding="utf-8")
+              new_rows=[r for r in confirmed if "|".join([r.get("Ticker",""),r.get("Sens",""),r.get("Date croisement","")]) in new_keys]
+              lines=["Nouveaux signaux EMA 15/30 confirmés",""]
+              for r in new_rows: lines += [f"{r.get('Société','')} ({r.get('Ticker','')})",f"Sens : {r.get('Sens','')}",f"Date : {r.get('Date croisement','')}",f"Clôture : {r.get('Cours clôture','')}",f"EMA15 {r.get('EMA 15','')} / EMA30 {r.get('EMA 30','')}",""]
+              msg=EmailMessage(); msg["Subject"]=f"Scanner EMA – {len(new_rows)} nouveau(x) signal(aux)"; msg["From"]=user; msg["To"]=user
+              msg.set_content("\\n".join(lines)); send(msg)
+          state["sent"]=sorted(previous|keys); state_path.write_text(json.dumps(state,indent=2),encoding="utf-8")
           PY
 
-      - name: Enregistrer l'historique anti-doublon
-        if: success() && steps.email.outcome == 'success'
+      - name: Enregistrer les résultats du scan
+        if: success()
         run: |
-          if git diff --quiet -- .scanner_ema_alertes.json app/data.json; then
-            echo "Historique inchangé."
-          else
-            git config user.name "github-actions[bot]"
-            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-            git add .scanner_ema_alertes.json app/data.json
-            git commit -m "Update EMA alert history"
-            git push
-          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add .scanner_ema_alertes.json app/data.json
+          if git diff --cached --quiet; then echo "Aucun changement à enregistrer."; else git commit -m "Update EMA scan results"; git push; fi
 
-      - name: Publier les résultats et graphiques
+      - name: Publier les résultats et graphiques en artefact
         if: always()
         uses: actions/upload-artifact@v4
         with:

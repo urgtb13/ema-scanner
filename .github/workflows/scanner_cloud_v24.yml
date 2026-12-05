@@ -1,7 +1,9 @@
-name: Scanner EMA V24 - diagnostic manuel
+name: Scanner EMA V24 - scan automatique
 
 on:
   workflow_dispatch:
+  schedule:
+    - cron: '0 18 * * 1-5' # jours ouvrés, après la clôture de Paris
 
 permissions:
   contents: write

@@ -1,0 +1,209 @@
+{
+  "updated": "2026-12-07T18:14:52.253464+00:00",
+  "source": "Yahoo Finance via yfinance",
+  "universe_count": 122,
+  "successful_count": 119,
+  "signals": [
+    {
+      "name": "GTT",
+      "ticker": "GTT.PA",
+      "status": "bull",
+      "close": 202.8,
+      "ema15": 192.995,
+      "ema30": 192.7429,
+      "date": "2026-12-07",
+      "spread_pct": 0.124,
+      "cross": true
+    },
+    {
+      "name": "RENAULT",
+      "ticker": "RNO.PA",
+      "status": "bear",
+      "close": 26.75,
+      "ema15": 27.6578,
+      "ema30": 27.6656,
+      "date": "2026-12-07",
+      "spread_pct": -0.029,
+      "cross": true
+    },
+    {
+      "name": "AIRBUS",
+      "ticker": "AIR.PA",
+      "status": "forming",
+      "close": 198.46,
+      "ema15": 197.7921,
+      "ema30": 197.4299,
+      "date": "2026-12-07",
+      "spread_pct": 0.183,
+      "cross": false
+    },
+    {
+      "name": "ARCELORMITTAL",
+      "ticker": "MT.AS",
+      "status": "forming",
+      "close": 57.02,
+      "ema15": 55.2871,
+      "ema30": 55.4499,
+      "date": "2026-12-07",
+      "spread_pct": -0.286,
+      "cross": false
+    },
+    {
+      "name": "BIC",
+      "ticker": "BB.PA",
+      "status": "forming",
+      "close": 65.0,
+      "ema15": 64.421,
+      "ema30": 64.6325,
+      "date": "2026-12-07",
+      "spread_pct": -0.325,
+      "cross": false
+    },
+    {
+      "name": "BNP PARIBAS",
+      "ticker": "BNP.PA",
+      "status": "forming",
+      "close": 94.24,
+      "ema15": 92.5186,
+      "ema30": 92.1544,
+      "date": "2026-12-07",
+      "spread_pct": 0.386,
+      "cross": false
+    },
+    {
+      "name": "COFACE",
+      "ticker": "COFA.PA",
+      "status": "forming",
+      "close": 15.93,
+      "ema15": 15.9071,
+      "ema30": 15.8885,
+      "date": "2026-12-07",
+      "spread_pct": 0.117,
+      "cross": false
+    },
+    {
+      "name": "CREDIT AGRICOLE",
+      "ticker": "ACA.PA",
+      "status": "forming",
+      "close": 15.945,
+      "ema15": 15.673,
+      "ema30": 15.7003,
+      "date": "2026-12-07",
+      "spread_pct": -0.171,
+      "cross": false
+    },
+    {
+      "name": "DERICHEBOURG",
+      "ticker": "DBG.PA",
+      "status": "forming",
+      "close": 8.375,
+      "ema15": 7.8549,
+      "ema30": 7.8751,
+      "date": "2026-12-07",
+      "spread_pct": -0.242,
+      "cross": false
+    },
+    {
+      "name": "ESSILORLUXOTTICA",
+      "ticker": "EL.PA",
+      "status": "forming",
+      "close": 171.4,
+      "ema15": 173.0709,
+      "ema30": 173.0589,
+      "date": "2026-12-07",
+      "spread_pct": 0.007,
+      "cross": false
+    },
+    {
+      "name": "GECINA",
+      "ticker": "GFC.PA",
+      "status": "forming",
+      "close": 63.2,
+      "ema15": 63.8048,
+      "ema30": 63.9499,
+      "date": "2026-12-07",
+      "spread_pct": -0.23,
+      "cross": false
+    },
+    {
+      "name": "LVMH",
+      "ticker": "MC.PA",
+      "status": "forming",
+      "close": 399.0,
+      "ema15": 393.9253,
+      "ema30": 393.0208,
+      "date": "2026-12-07",
+      "spread_pct": 0.227,
+      "cross": false
+    },
+    {
+      "name": "NEXITY",
+      "ticker": "NXI.PA",
+      "status": "forming",
+      "close": 4.508,
+      "ema15": 4.6018,
+      "ema30": 4.6101,
+      "date": "2026-12-07",
+      "spread_pct": -0.184,
+      "cross": false
+    },
+    {
+      "name": "SAFRAN",
+      "ticker": "SAF.PA",
+      "status": "forming",
+      "close": 308.2,
+      "ema15": 304.9827,
+      "ema30": 304.5632,
+      "date": "2026-12-07",
+      "spread_pct": 0.136,
+      "cross": false
+    },
+    {
+      "name": "TF1",
+      "ticker": "TFI.PA",
+      "status": "forming",
+      "close": 6.375,
+      "ema15": 6.2889,
+      "ema30": 6.2611,
+      "date": "2026-12-07",
+      "spread_pct": 0.437,
+      "cross": false
+    },
+    {
+      "name": "TOTALENERGIES",
+      "ticker": "TTE.PA",
+      "status": "forming",
+      "close": 81.05,
+      "ema15": 80.0992,
+      "ema30": 80.0064,
+      "date": "2026-12-07",
+      "spread_pct": 0.114,
+      "cross": false
+    },
+    {
+      "name": "VIVENDI",
+      "ticker": "VIV.PA",
+      "status": "forming",
+      "close": 1.621,
+      "ema15": 1.607,
+      "ema30": 1.5997,
+      "date": "2026-12-07",
+      "spread_pct": 0.448,
+      "cross": false
+    }
+  ],
+  "failures": [
+    {
+      "ticker": "ARGAN.PA",
+      "reason": "Yahoo Finance returned no history"
+    },
+    {
+      "ticker": "NEOEN.PA",
+      "reason": "Yahoo Finance returned no history"
+    },
+    {
+      "ticker": "STM.PA",
+      "reason": "Yahoo Finance returned no history"
+    }
+  ]
+}

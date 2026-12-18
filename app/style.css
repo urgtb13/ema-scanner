@@ -10,3 +10,5 @@
 
 .volume-readout{display:inline-block;margin-left:10px;padding:4px 8px;border-radius:6px;background:#eef3f8;color:#344054;font-size:12px;font-weight:700;white-space:nowrap}
 .chart-heading{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+
+.bb-key{color:#8B5CF6;font-weight:700}

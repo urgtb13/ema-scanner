@@ -45,7 +45,7 @@ def main():
         "source": "Yahoo Finance via yfinance", "universe_count": len(UNIVERSE),
         "successful_count": len(UNIVERSE)-len(failures), "signals": signals, "failures": failures}
     os.makedirs("app", exist_ok=True)
-    with open("app/data.json", "w", encoding="utf-8") as f:
+    with open("app/data_legacy.json", "w", encoding="utf-8") as f:
         json.dump(payload, f, ensure_ascii=False, indent=2)
     print(f"Processed {len(UNIVERSE)} tickers; {len(failures)} failures; {len(signals)} signals")
     if len(UNIVERSE)-len(failures) < 80:

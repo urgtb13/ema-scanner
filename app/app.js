@@ -32,7 +32,7 @@ async function mountChart(x){
   candles.setData(rows.map(r=>({time:r.time,open:r.open,high:r.high,low:r.low,close:r.close})));
   ema15.setData(rows.map(r=>({time:r.time,value:r.ema15})));
   ema30.setData(rows.map(r=>({time:r.time,value:r.ema30})));
-  volume.setData(rows.map(r=>({time:r.time,value:Number(r.volume)||0,color:r.close>=r.open?"rgba(22,163,106,0.55)":"rgba(224,82,82,0.55)"})));
+  const volumes=rows.map(r=>Number(r.volume)||0).filter(v=>v>0).sort((a,b)=>a-b);const volumeCap=volumes.length?volumes[Math.floor((volumes.length-1)*0.90)]:1;volume.setData(rows.map(r=>({time:r.time,value:Math.min(Number(r.volume)||0,volumeCap),color:r.close>=r.open?"rgba(22,163,106,0.80)":"rgba(224,82,82,0.80)"})));
   const applyRange=(range)=>{const days=range==="1m"?22:range==="3m"?66:range==="6m"?132:rows.length;const slice=rows.slice(-days);if(slice.length)chart.timeScale().setVisibleRange({from:slice[0].time,to:rows[rows.length-1].time});host.querySelectorAll("[data-range]").forEach(b=>b.classList.toggle("active",b.dataset.range===range));};
   host.querySelectorAll("[data-range]").forEach(b=>b.onclick=()=>applyRange(b.dataset.range));
   applyRange("3m");

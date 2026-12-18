@@ -7,3 +7,6 @@
 .mode-tabs{display:flex;gap:8px;margin:0 0 18px}.mode-tabs button{border:0;border-radius:20px;padding:11px 16px;background:#e3e8ef;color:#344054;font-weight:700}.mode-tabs button.active{background:#17243a;color:white}
 .hourly-method{font-size:13px;color:#667085}.hourly-legend{display:flex;flex-wrap:wrap;gap:14px;padding:10px 0;font-size:12px;font-weight:700}.h-buy{color:#148451}.h-sell{color:#bd3838}.h-weak{color:#667085}.hourly-weak-badge{background:#edf0f3;color:#667085}.hourly-chart{height:520px;min-height:520px;width:100%}
 [hidden]{display:none!important}
+
+.volume-readout{display:inline-block;margin-left:10px;padding:4px 8px;border-radius:6px;background:#eef3f8;color:#344054;font-size:12px;font-weight:700;white-space:nowrap}
+.chart-heading{display:flex;flex-wrap:wrap;align-items:center;gap:8px}

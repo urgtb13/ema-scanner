@@ -1,0 +1,48 @@
+name: Scanner EMA horaire indépendant
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "7 8-21 * * 1-5"
+  push:
+    branches: [main]
+    paths:
+      - "scanner/scan_hourly.py"
+      - ".github/workflows/hourly-scan.yml"
+      - "univers_sbf120.csv"
+      - "univers_nasdaq100.csv"
+concurrency:
+  group: ema-scanner-publication
+  cancel-in-progress: false
+permissions:
+  contents: write
+jobs:
+  scan-hourly:
+    runs-on: ubuntu-latest
+    timeout-minutes: 55
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install yfinance pandas
+      - name: Run independent hourly scan
+        run: python scanner/scan_hourly.py
+      - name: Publish hourly data
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add app/hourly_data.json app/hourly_chart_data.json
+          if git diff --cached --quiet; then
+            echo "No hourly data changes."
+          else
+            git commit -m "Update independent hourly EMA scan"
+            git pull --rebase origin main
+            git push
+          fi

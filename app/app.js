@@ -6,7 +6,7 @@ function render(){
  $("#bull").textContent=data.filter(x=>x.status==="bull").length;
  $("#bear").textContent=data.filter(x=>x.status==="bear").length;
  $("#forming").textContent=data.filter(x=>x.status==="forming").length;
- $("#list").innerHTML=filtered.length?filtered.map(x=>`<article class="signal"><div><h3>${escapeHtml(x.name||x.ticker)}</h3><p>${escapeHtml(x.ticker||"")} · ${escapeHtml(x.date||"")}</p><p>Cours: ${Number(x.close).toFixed(2)} € · EMA15: ${Number(x.ema15).toFixed(2)} · EMA30: ${Number(x.ema30).toFixed(2)}</p></div><span class="badge ${x.status==="bull"?"up":x.status==="bear"?"down":"pending"}">${x.status==="bull"?"Croisement haussier":x.status==="bear"?"Croisement baissier":"EMA proches"}</span></article>`).join(""):'<div class="empty">Aucun signal pour cette sélection.</div>';
+ $("#list").innerHTML=filtered.length?filtered.map(x=>`<article class="signal"><div><h3>${escapeHtml(x.name||x.ticker)}</h3><p>${escapeHtml(x.ticker||"")} · ${escapeHtml(x.market||"")} · ${escapeHtml(x.date||"")}</p><p>Cours: ${Number(x.close).toFixed(2)} ${x.currency==="USD"?"$":"€"} · EMA15: ${Number(x.ema15).toFixed(2)} · EMA30: ${Number(x.ema30).toFixed(2)}</p></div><span class="badge ${x.status==="bull"?"up":x.status==="bear"?"down":"pending"}">${x.status==="bull"?"Croisement haussier":x.status==="bear"?"Croisement baissier":"EMA proches"}</span></article>`).join(""):'<div class="empty">Aucun signal pour cette sélection.</div>';
 }
 function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
 document.querySelectorAll(".tabs button").forEach(b=>b.onclick=()=>{tab=b.dataset.tab;document.querySelectorAll(".tabs button").forEach(x=>x.classList.toggle("active",x===b));render();});

@@ -148,9 +148,10 @@ jobs:
               with csv_path.open(encoding="utf-8-sig", newline="") as f:
                   rows = list(csv.DictReader(f, delimiter=";"))
 
+              # Conserver strictement le libellé de confirmation utilisé par V24.
               confirmed = [
                   r for r in rows
-                  if "CONFIRM" in (r.get("Statut") or "").strip().upper()
+                  if r.get("Statut") == "SIGNAL CONFIRMÉ"
               ]
 
               def signal_key(r):

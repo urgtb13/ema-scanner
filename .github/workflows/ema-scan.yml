@@ -8,9 +8,6 @@ concurrency:
   cancel-in-progress: false
 permissions:
   contents: write
-concurrency:
-  group: daily-ema-scan
-  cancel-in-progress: false
 jobs:
   scan:
     runs-on: ubuntu-latest

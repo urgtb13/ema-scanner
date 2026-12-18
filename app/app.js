@@ -64,3 +64,35 @@ async function load(){
 $("#refresh").onclick=load;
 if("serviceWorker"in navigator)navigator.serviceWorker.getRegistrations().then(rs=>rs.forEach(reg=>reg.unregister()));
 load();
+
+let hourlySignals=[],hourlySelected=null,hourlyChartCache=null;
+function renderHourly(){
+ const host=$("#hourly-list");
+ if(!host)return;
+ const q=$("#search").value.trim().toLowerCase();
+ const rows=hourlySignals.filter(x=>(x.name+" "+x.ticker).toLowerCase().includes(q));
+ host.innerHTML=rows.length?rows.map(x=>`<article class="signal-wrap"><div class="signal"><div class="signal-info"><h3>${escapeHtml(x.name)} <small>${escapeHtml(x.ticker)}</small></h3><p>${escapeHtml(x.market)} · ${new Date(x.date).toLocaleString("fr-FR")}</p><p>Cours: ${Number(x.close).toFixed(2)} · EMA15: ${Number(x.ema15).toFixed(2)} · EMA30: ${Number(x.ema30).toFixed(2)}</p><p>Pente: ${x.angle}° · ${x.slope_atr} ATR · ${x.strength==="strong"?"forte":x.strength==="moderate"?"modérée":"faible"}</p></div><div class="signal-actions"><span class="badge ${x.status==="buy"?"up":x.status==="sell"?"down":"hourly-weak-badge"}">${x.status==="weak"?"Croisement faible":x.direction==="BUY"?"Croisement haussier":"Croisement baissier"}</span><button class="chart-toggle" data-hourly="${escapeHtml(x.ticker)}">${hourlySelected===x.ticker?"Fermer le graphique":"Voir le graphique"}</button></div></div>${hourlySelected===x.ticker?`<section class="chart-panel"><div class="chart-heading"><strong>${escapeHtml(x.name)} · 1 heure</strong><span>EMA15 bleu · EMA30 rouge · Volume</span></div><div id="hourly-chart-${safeId(x.ticker)}" class="hourly-chart"></div></section>`:""}</article>`).join(""):'<div class="empty">Aucun croisement récent pour cette sélection.</div>';
+ host.querySelectorAll("[data-hourly]").forEach(b=>b.onclick=()=>{hourlySelected=hourlySelected===b.dataset.hourly?null:b.dataset.hourly;renderHourly();if(hourlySelected)mountHourlyChart(hourlySelected);});
+ if(hourlySelected)mountHourlyChart(hourlySelected);
+}
+async function mountHourlyChart(ticker){
+ const panel=document.getElementById("hourly-chart-"+safeId(ticker));if(!panel||panel.dataset.loaded==="1")return;panel.dataset.loaded="1";
+ try{
+  await loadChartLib();
+  if(!hourlyChartCache){const r=await fetch("hourly_chart_data.json?"+Date.now(),{cache:"no-store"});if(!r.ok)throw Error("Historique horaire indisponible");hourlyChartCache=await r.json();}
+  const rows=hourlyChartCache[ticker]||[];if(!rows.length)throw Error("Pas d'historique horaire pour ce titre.");
+  const chart=LightweightCharts.createChart(panel,{width:panel.clientWidth,height:520,layout:{background:{color:"#fff"},textColor:"#475467"},grid:{vertLines:{color:"#eef1f5"},horzLines:{color:"#eef1f5"}},rightPriceScale:{borderColor:"#d8dee8"},timeScale:{borderColor:"#d8dee8",timeVisible:true},crosshair:{mode:1}});
+  const candles=chart.addCandlestickSeries({upColor:"#16a36a",downColor:"#e05252",borderUpColor:"#16a36a",borderDownColor:"#e05252",wickUpColor:"#16a36a",wickDownColor:"#e05252"});
+  const e15=chart.addLineSeries({color:"#1976D2",lineWidth:2,title:"EMA15"}),e30=chart.addLineSeries({color:"#E53935",lineWidth:2,title:"EMA30"});
+  const vol=chart.addHistogramSeries({priceFormat:{type:"volume"},priceScaleId:"",lastValueVisible:false,priceLineVisible:false});chart.priceScale("").applyOptions({scaleMargins:{top:.82,bottom:0}});
+  candles.setData(rows.map(r=>({time:r.time,open:r.open,high:r.high,low:r.low,close:r.close})));e15.setData(rows.map(r=>({time:r.time,value:r.ema15})));e30.setData(rows.map(r=>({time:r.time,value:r.ema30})));
+  vol.setData(rows.map(r=>({time:r.time,value:r.volume,color:r.close>=r.open?"rgba(22,163,106,.55)":"rgba(224,82,82,.55)"})));
+  chart.timeScale().fitContent();new ResizeObserver(()=>chart.applyOptions({width:panel.clientWidth})).observe(panel);
+ }catch(e){panel.innerHTML='<div class="chart-error">'+escapeHtml(e.message)+'</div>';}
+}
+async function loadHourly(){
+ try{const r=await fetch("hourly_data.json?"+Date.now(),{cache:"no-store"});if(!r.ok)throw Error(r.status);const j=await r.json();hourlySignals=j.signals||[];$("#hourly-updated").textContent=j.updated?"Dernière mise à jour : "+new Date(j.updated).toLocaleString("fr-FR"):"Données horaires";renderHourly();}
+ catch(e){$("#hourly-list").innerHTML='<div class="empty">Données horaires pas encore publiées. Le premier scan doit se terminer dans GitHub Actions.</div>';}
+}
+document.querySelectorAll("[data-mode]").forEach(b=>b.onclick=()=>{document.querySelectorAll("[data-mode]").forEach(x=>x.classList.toggle("active",x===b));$("#daily-view").hidden=b.dataset.mode!=="daily";$("#hourly-view").hidden=b.dataset.mode!=="hourly";if(b.dataset.mode==="hourly")loadHourly();});
+$("#search").addEventListener("input",()=>{if(!$("#hourly-view").hidden)renderHourly();});

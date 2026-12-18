@@ -28,7 +28,7 @@ async function mountChart(x){
   const ema15=chart.addLineSeries({color:"#1976D2",lineWidth:2,title:"EMA15"});
   const ema30=chart.addLineSeries({color:"#E53935",lineWidth:2,title:"EMA30"});
   const volume=chart.addHistogramSeries({priceFormat:{type:"volume"},priceScaleId:"",lastValueVisible:false,priceLineVisible:false});
-  chart.priceScale("").applyOptions({scaleMargins:{top:0.82,bottom:0}});
+  chart.priceScale("").applyOptions({scaleMargins:{top:0.70,bottom:0.02}});
   candles.setData(rows.map(r=>({time:r.time,open:r.open,high:r.high,low:r.low,close:r.close})));
   ema15.setData(rows.map(r=>({time:r.time,value:r.ema15})));
   ema30.setData(rows.map(r=>({time:r.time,value:r.ema30})));
@@ -84,7 +84,7 @@ async function mountHourlyChart(ticker){
   const chart=LightweightCharts.createChart(panel,{width:panel.clientWidth,height:520,layout:{background:{color:"#fff"},textColor:"#475467"},grid:{vertLines:{color:"#eef1f5"},horzLines:{color:"#eef1f5"}},rightPriceScale:{borderColor:"#d8dee8"},timeScale:{borderColor:"#d8dee8",timeVisible:true},crosshair:{mode:1}});
   const candles=chart.addCandlestickSeries({upColor:"#16a36a",downColor:"#e05252",borderUpColor:"#16a36a",borderDownColor:"#e05252",wickUpColor:"#16a36a",wickDownColor:"#e05252"});
   const e15=chart.addLineSeries({color:"#1976D2",lineWidth:2,title:"EMA15"}),e30=chart.addLineSeries({color:"#E53935",lineWidth:2,title:"EMA30"});
-  const vol=chart.addHistogramSeries({priceFormat:{type:"volume"},priceScaleId:"",lastValueVisible:false,priceLineVisible:false});chart.priceScale("").applyOptions({scaleMargins:{top:.82,bottom:0}});
+  const vol=chart.addHistogramSeries({priceFormat:{type:"volume"},priceScaleId:"",lastValueVisible:false,priceLineVisible:false});chart.priceScale("").applyOptions({scaleMargins:{top:.70,bottom:.02}});
   candles.setData(rows.map(r=>({time:r.time,open:r.open,high:r.high,low:r.low,close:r.close})));e15.setData(rows.map(r=>({time:r.time,value:r.ema15})));e30.setData(rows.map(r=>({time:r.time,value:r.ema30})));
   vol.setData(rows.map(r=>({time:r.time,value:r.volume,color:r.close>=r.open?"rgba(22,163,106,.55)":"rgba(224,82,82,.55)"})));
   chart.timeScale().fitContent();new ResizeObserver(()=>chart.applyOptions({width:panel.clientWidth})).observe(panel);

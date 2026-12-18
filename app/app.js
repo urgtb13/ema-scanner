@@ -56,7 +56,8 @@ async function mountChart(x){
   host.querySelectorAll("[data-range]").forEach(b=>b.onclick=()=>applyRange(b.dataset.range));
   applyRange("3m");
   const ro=new ResizeObserver(()=>chart.applyOptions({width:panel.clientWidth}));ro.observe(panel);
-  const readout=host.querySelector(".volume-readout");chart.subscribeCrosshairMove(param=>{if(!readout)return;const bar=param.seriesData&&param.seriesData.get(volume);readout.textContent=bar&&Number.isFinite(bar.value)?"Volume : "+Math.round(bar.value).toLocaleString("fr-FR"):"Volume : survolez une bougie";});\n  activeChart={chart,ro};
+  const readout=host.querySelector(".volume-readout");chart.subscribeCrosshairMove(param=>{if(!readout)return;const bar=param.seriesData&&param.seriesData.get(volume);readout.textContent=bar&&Number.isFinite(bar.value)?"Volume : "+Math.round(bar.value).toLocaleString("fr-FR"):"Volume : survolez une bougie";});
+  activeChart={chart,ro};
  }catch(e){panel.innerHTML='<div class="chart-error">'+escapeHtml(e.message||"Erreur de chargement du graphique")+'</div>';}
 }
 function safeId(s){return String(s||"").replace(/[^a-zA-Z0-9_-]/g,"_");}
@@ -113,7 +114,8 @@ async function mountHourlyChart(ticker){
   bbMiddle.setData(bb.map(v=>({time:v.time,value:v.middle})));
   bbLower.setData(bb.map(v=>({time:v.time,value:v.lower})));
   vol.setData(rows.map(r=>({time:r.time,value:r.volume,color:r.close>=r.open?"rgba(22,163,106,.55)":"rgba(224,82,82,.55)"})));
-  const heading=panel.closest(".chart-panel")?.querySelector(".chart-heading");const readout=document.createElement("span");readout.className="volume-readout";readout.textContent="Volume : survolez une bougie";if(heading)heading.appendChild(readout);chart.subscribeCrosshairMove(param=>{const bar=param.seriesData&&param.seriesData.get(vol);readout.textContent=bar&&Number.isFinite(bar.value)?"Volume : "+Math.round(bar.value).toLocaleString("fr-FR"):"Volume : survolez une bougie";});\n  chart.timeScale().fitContent();new ResizeObserver(()=>chart.applyOptions({width:panel.clientWidth})).observe(panel);
+  const heading=panel.closest(".chart-panel")?.querySelector(".chart-heading");const readout=document.createElement("span");readout.className="volume-readout";readout.textContent="Volume : survolez une bougie";if(heading)heading.appendChild(readout);chart.subscribeCrosshairMove(param=>{const bar=param.seriesData&&param.seriesData.get(vol);readout.textContent=bar&&Number.isFinite(bar.value)?"Volume : "+Math.round(bar.value).toLocaleString("fr-FR"):"Volume : survolez une bougie";});
+  chart.timeScale().fitContent();new ResizeObserver(()=>chart.applyOptions({width:panel.clientWidth})).observe(panel);
  }catch(e){panel.innerHTML='<div class="chart-error">'+escapeHtml(e.message)+'</div>';}
 }
 async function loadHourly(){

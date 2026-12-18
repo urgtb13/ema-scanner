@@ -16,7 +16,7 @@ async function mountChart(x){
  const host=document.getElementById("tradingview_"+safeId(x.ticker));
  if(!host||host.dataset.loaded==="1")return;
  host.dataset.loaded="1";
- host.innerHTML='<div class="chart-toolbar"><button data-range="1m">1M</button><button data-range="3m" class="active">3M</button><button data-range="6m">6M</button><button data-range="1y">1A</button></div><div class="ema-legend"><span class="ema15-key">EMA15</span><span class="ema30-key">EMA30</span><span class="volume-key">Volume</span></div><div class="light-chart"></div>';
+ host.innerHTML='<div class="chart-toolbar"><button data-range="1m">1M</button><button data-range="3m" class="active">3M</button><button data-range="6m">6M</button><button data-range="1y">1A</button></div><div class="ema-legend"><span class="ema15-key">EMA15</span><span class="ema30-key">EMA30</span><span class="volume-key">Volume</span><span class="volume-readout">Volume : survolez une bougie</span></div><div class="light-chart"></div>';
  const panel=host.querySelector(".light-chart");
  try{
   await loadChartLib();
@@ -37,7 +37,7 @@ async function mountChart(x){
   host.querySelectorAll("[data-range]").forEach(b=>b.onclick=()=>applyRange(b.dataset.range));
   applyRange("3m");
   const ro=new ResizeObserver(()=>chart.applyOptions({width:panel.clientWidth}));ro.observe(panel);
-  activeChart={chart,ro};
+  const readout=host.querySelector(".volume-readout");chart.subscribeCrosshairMove(param=>{if(!readout)return;const bar=param.seriesData&&param.seriesData.get(volume);readout.textContent=bar&&Number.isFinite(bar.value)?"Volume : "+Math.round(bar.value).toLocaleString("fr-FR"):"Volume : survolez une bougie";});\n  activeChart={chart,ro};
  }catch(e){panel.innerHTML='<div class="chart-error">'+escapeHtml(e.message||"Erreur de chargement du graphique")+'</div>';}
 }
 function safeId(s){return String(s||"").replace(/[^a-zA-Z0-9_-]/g,"_");}
@@ -84,10 +84,10 @@ async function mountHourlyChart(ticker){
   const chart=LightweightCharts.createChart(panel,{width:panel.clientWidth,height:520,layout:{background:{color:"#fff"},textColor:"#475467"},grid:{vertLines:{color:"#eef1f5"},horzLines:{color:"#eef1f5"}},rightPriceScale:{borderColor:"#d8dee8"},timeScale:{borderColor:"#d8dee8",timeVisible:true},crosshair:{mode:1}});
   const candles=chart.addCandlestickSeries({upColor:"#16a36a",downColor:"#e05252",borderUpColor:"#16a36a",borderDownColor:"#e05252",wickUpColor:"#16a36a",wickDownColor:"#e05252"});
   const e15=chart.addLineSeries({color:"#1976D2",lineWidth:2,title:"EMA15"}),e30=chart.addLineSeries({color:"#E53935",lineWidth:2,title:"EMA30"});
-  const vol=chart.addHistogramSeries({priceFormat:{type:"volume"},priceScaleId:"",lastValueVisible:false,priceLineVisible:false});chart.priceScale("").applyOptions({scaleMargins:{top:.70,bottom:.02}});
+  const vol=chart.addHistogramSeries({priceFormat:{type:"volume"},priceScaleId:"volume",lastValueVisible:false,priceLineVisible:false});chart.priceScale("volume").applyOptions({visible:true,autoScale:true,borderVisible:true,scaleMargins:{top:.76,bottom:.02}});
   candles.setData(rows.map(r=>({time:r.time,open:r.open,high:r.high,low:r.low,close:r.close})));e15.setData(rows.map(r=>({time:r.time,value:r.ema15})));e30.setData(rows.map(r=>({time:r.time,value:r.ema30})));
   vol.setData(rows.map(r=>({time:r.time,value:r.volume,color:r.close>=r.open?"rgba(22,163,106,.55)":"rgba(224,82,82,.55)"})));
-  chart.timeScale().fitContent();new ResizeObserver(()=>chart.applyOptions({width:panel.clientWidth})).observe(panel);
+  const heading=panel.closest(".chart-panel")?.querySelector(".chart-heading");const readout=document.createElement("span");readout.className="volume-readout";readout.textContent="Volume : survolez une bougie";if(heading)heading.appendChild(readout);chart.subscribeCrosshairMove(param=>{const bar=param.seriesData&&param.seriesData.get(vol);readout.textContent=bar&&Number.isFinite(bar.value)?"Volume : "+Math.round(bar.value).toLocaleString("fr-FR"):"Volume : survolez une bougie";});\n  chart.timeScale().fitContent();new ResizeObserver(()=>chart.applyOptions({width:panel.clientWidth})).observe(panel);
  }catch(e){panel.innerHTML='<div class="chart-error">'+escapeHtml(e.message)+'</div>';}
 }
 async function loadHourly(){

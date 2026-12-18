@@ -276,12 +276,46 @@ jobs:
               raise SystemExit(1)
           PY
 
+
+      - name: Générer les historiques OHLC et EMA pour les graphiques
+        if: steps.dashboard.outcome == 'success'
+        run: |
+          python <<'PY'
+          import json, re, time
+          from pathlib import Path
+          import yfinance as yf
+          import pandas as pd
+
+          payload=json.loads(Path("app/data.json").read_text(encoding="utf-8"))
+          tickers=sorted({str(x.get("ticker","")).strip() for x in payload.get("signals",[]) if x.get("ticker")})
+          out={}
+          for ticker in tickers:
+              try:
+                  hist=yf.Ticker(ticker).history(period="1y", interval="1d", auto_adjust=True)
+                  if hist.empty:
+                      continue
+                  close=hist["Close"].astype(float)
+                  ema15=close.ewm(span=15, adjust=False).mean()
+                  ema30=close.ewm(span=30, adjust=False).mean()
+                  rows=[]
+                  for idx,row in hist.iterrows():
+                      ts=int(pd.Timestamp(idx).timestamp())
+                      vals=[row.get("Open"),row.get("High"),row.get("Low"),row.get("Close")]
+                      if any(pd.isna(v) for v in vals): continue
+                      rows.append({"time":ts,"open":round(float(vals[0]),4),"high":round(float(vals[1]),4),"low":round(float(vals[2]),4),"close":round(float(vals[3]),4),"ema15":round(float(ema15.loc[idx]),4),"ema30":round(float(ema30.loc[idx]),4),"volume":int(row.get("Volume",0) or 0)})
+                  if rows: out[ticker]=rows
+              except Exception as e:
+                  print(f"{ticker}: {type(e).__name__}: {e}")
+          Path("app/chart_data.json").write_text(json.dumps(out,separators=(",",":")),encoding="utf-8")
+          print(f"Historiques générés : {len(out)}/{len(tickers)}")
+          PY
+
       - name: Enregistrer les résultats du scan, même si Gmail échoue
         if: always() && steps.dashboard.outcome == 'success'
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add app/data.json
+          git add app/data.json app/chart_data.json
           if [ -f .scanner_ema_alertes.json ]; then
             git add .scanner_ema_alertes.json
           fi

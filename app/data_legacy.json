@@ -1,0 +1,220 @@
+{
+  "updated": "2026-12-18T10:56:11.589042+00:00",
+  "source": "Yahoo Finance via yfinance",
+  "universe_count": 122,
+  "successful_count": 119,
+  "signals": [
+    {
+      "name": "LEGRAND",
+      "ticker": "LR.PA",
+      "status": "bull",
+      "close": 135.7,
+      "ema15": 131.8554,
+      "ema30": 131.7146,
+      "date": "2026-12-18",
+      "spread_pct": 0.104,
+      "cross": true
+    },
+    {
+      "name": "PLANISWARE",
+      "ticker": "PLNW.PA",
+      "status": "bull",
+      "close": 25.8,
+      "ema15": 25.0308,
+      "ema30": 25.0132,
+      "date": "2026-12-18",
+      "spread_pct": 0.068,
+      "cross": true
+    },
+    {
+      "name": "AIR LIQUIDE",
+      "ticker": "AI.PA",
+      "status": "forming",
+      "close": 182.06,
+      "ema15": 186.6823,
+      "ema30": 186.6783,
+      "date": "2026-12-18",
+      "spread_pct": 0.002,
+      "cross": false
+    },
+    {
+      "name": "AIRBUS",
+      "ticker": "AIR.PA",
+      "status": "forming",
+      "close": 197.34,
+      "ema15": 198.4676,
+      "ema30": 198.1314,
+      "date": "2026-12-18",
+      "spread_pct": 0.17,
+      "cross": false
+    },
+    {
+      "name": "BNP PARIBAS",
+      "ticker": "BNP.PA",
+      "status": "forming",
+      "close": 91.54,
+      "ema15": 91.7917,
+      "ema30": 91.9319,
+      "date": "2026-12-18",
+      "spread_pct": -0.153,
+      "cross": false
+    },
+    {
+      "name": "COFACE",
+      "ticker": "COFA.PA",
+      "status": "forming",
+      "close": 16.27,
+      "ema15": 15.8584,
+      "ema30": 15.8599,
+      "date": "2026-12-18",
+      "spread_pct": -0.009,
+      "cross": false
+    },
+    {
+      "name": "COVIVIO",
+      "ticker": "COV.PA",
+      "status": "forming",
+      "close": 44.82,
+      "ema15": 44.492,
+      "ema30": 44.3651,
+      "date": "2026-12-18",
+      "spread_pct": 0.283,
+      "cross": false
+    },
+    {
+      "name": "DANONE",
+      "ticker": "BN.PA",
+      "status": "forming",
+      "close": 65.54,
+      "ema15": 67.2504,
+      "ema30": 67.137,
+      "date": "2026-12-18",
+      "spread_pct": 0.173,
+      "cross": false
+    },
+    {
+      "name": "DERICHEBOURG",
+      "ticker": "DBG.PA",
+      "status": "forming",
+      "close": 7.72,
+      "ema15": 7.8798,
+      "ema30": 7.8974,
+      "date": "2026-12-18",
+      "spread_pct": -0.227,
+      "cross": false
+    },
+    {
+      "name": "GECINA",
+      "ticker": "GFC.PA",
+      "status": "forming",
+      "close": 64.1,
+      "ema15": 63.7407,
+      "ema30": 63.7915,
+      "date": "2026-12-18",
+      "spread_pct": -0.079,
+      "cross": false
+    },
+    {
+      "name": "INTERPARFUMS",
+      "ticker": "ITP.PA",
+      "status": "forming",
+      "close": 34.32,
+      "ema15": 35.6882,
+      "ema30": 35.6197,
+      "date": "2026-12-18",
+      "spread_pct": 0.2,
+      "cross": false
+    },
+    {
+      "name": "JCDECAUX",
+      "ticker": "DEC.PA",
+      "status": "forming",
+      "close": 26.56,
+      "ema15": 26.7648,
+      "ema30": 26.7139,
+      "date": "2026-12-18",
+      "spread_pct": 0.192,
+      "cross": false
+    },
+    {
+      "name": "OPMOBILITY",
+      "ticker": "OPM.PA",
+      "status": "forming",
+      "close": 9.59,
+      "ema15": 9.6263,
+      "ema30": 9.6292,
+      "date": "2026-12-18",
+      "spread_pct": -0.031,
+      "cross": false
+    },
+    {
+      "name": "PUBLICIS",
+      "ticker": "PUB.PA",
+      "status": "forming",
+      "close": 101.15,
+      "ema15": 103.4808,
+      "ema30": 103.0814,
+      "date": "2026-12-18",
+      "spread_pct": 0.395,
+      "cross": false
+    },
+    {
+      "name": "SAINT-GOBAIN",
+      "ticker": "SGO.PA",
+      "status": "forming",
+      "close": 70.84,
+      "ema15": 72.9803,
+      "ema30": 72.9331,
+      "date": "2026-12-18",
+      "spread_pct": 0.067,
+      "cross": false
+    },
+    {
+      "name": "SOCIETE GENERALE",
+      "ticker": "GLE.PA",
+      "status": "forming",
+      "close": 67.11,
+      "ema15": 66.0475,
+      "ema30": 65.7943,
+      "date": "2026-12-18",
+      "spread_pct": 0.377,
+      "cross": false
+    },
+    {
+      "name": "SOLVAY",
+      "ticker": "SOLB.BR",
+      "status": "forming",
+      "close": 24.42,
+      "ema15": 24.333,
+      "ema30": 24.2599,
+      "date": "2026-12-18",
+      "spread_pct": 0.299,
+      "cross": false
+    },
+    {
+      "name": "VICAT",
+      "ticker": "VCT.PA",
+      "status": "forming",
+      "close": 63.7,
+      "ema15": 64.6357,
+      "ema30": 64.3883,
+      "date": "2026-12-18",
+      "spread_pct": 0.388,
+      "cross": false
+    }
+  ],
+  "failures": [
+    {
+      "ticker": "ARGAN.PA",
+      "reason": "Yahoo Finance returned no history"
+    },
+    {
+      "ticker": "NEOEN.PA",
+      "reason": "Yahoo Finance returned no history"
+    },
+    {
+      "ticker": "STM.PA",
+      "reason": "Yahoo Finance returned no history"
+    }
+  ]
+}

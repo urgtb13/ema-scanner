@@ -1,6 +1,11 @@
 name: Daily SBF 120 EMA scanner
 on:
   workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/ema-scan.yml"
+      - "scanner/scan.py"
   schedule:
     - cron: "15 17 * * 1-5"
 concurrency:

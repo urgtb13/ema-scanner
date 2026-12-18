@@ -41,7 +41,7 @@ jobs:
           python -m pip install --upgrade pip
           pip install -r requirements-cloud.txt
 
-      - name: Extraire V24 et préparer l'univers SBF120
+      - name: Extraire V24 et préparer les deux univers
         run: |
           set -e
           mkdir -p app
@@ -50,10 +50,62 @@ jobs:
           cp univers_sbf120.csv app/univers_sbf120.csv
           test -f app/scanner_ema_v24.py
           test -f app/univers_sbf120.csv
+          test -f univers_nasdaq100.csv
 
-      - name: Exécuter V24 sans interface Windows
+      - name: Scanner SBF120 puis Nasdaq-100 avec les règles V24 inchangées
         run: |
-          python -c "import builtins, runpy, webbrowser; builtins.input=lambda *a, **k: ''; webbrowser.open=lambda *a, **k: False; runpy.run_path('app/scanner_ema_v24.py', run_name='__main__')"
+          set -e
+          run_v24() {
+            python -c "import builtins, runpy, webbrowser; builtins.input=lambda *a, **k: ''; webbrowser.open=lambda *a, **k: False; runpy.run_path('app/scanner_ema_v24.py', run_name='__main__')"
+          }
+
+          # Première passe : univers historique SBF120
+          cp univers_sbf120.csv app/univers_sbf120.csv
+          run_v24
+          cp app/signaux_ema_v24.csv /tmp/signaux_sbf120.csv
+
+          # Deuxième passe : Nasdaq-100. Le script V24 garde son nom de fichier
+          # d'entrée historique, seule la liste d'actions change.
+          cp univers_nasdaq100.csv app/univers_sbf120.csv
+          run_v24
+          cp app/signaux_ema_v24.csv /tmp/signaux_nasdaq100.csv
+
+          # Fusionner les résultats en conservant l'origine et la devise.
+          python <<'PY'
+          import csv
+          from pathlib import Path
+
+          sources = [
+              (Path("/tmp/signaux_sbf120.csv"), "SBF120", "EUR"),
+              (Path("/tmp/signaux_nasdaq100.csv"), "Nasdaq-100", "USD"),
+          ]
+          merged = []
+          fieldnames = None
+          for path, market, currency in sources:
+              with path.open(encoding="utf-8-sig", newline="") as f:
+                  reader = csv.DictReader(f, delimiter=";")
+                  if fieldnames is None:
+                      fieldnames = list(reader.fieldnames or []) + ["Marché", "Devise"]
+                  rows = list(reader)
+              for row in rows:
+                  row["Marché"] = market
+                  row["Devise"] = currency
+                  merged.append(row)
+
+          if len([r for r in merged if r["Marché"] == "Nasdaq-100"]) != 101:
+              raise SystemExit("Le scan Nasdaq-100 n'a pas produit exactement 101 lignes.")
+          if len({r.get("Ticker", "") for r in merged if r["Marché"] == "Nasdaq-100"}) != 101:
+              raise SystemExit("Doublon de ticker dans le résultat Nasdaq-100.")
+
+          with Path("app/signaux_ema_v24.csv").open("w", encoding="utf-8-sig", newline="") as f:
+              writer = csv.DictWriter(f, fieldnames=fieldnames, delimiter=";", extrasaction="ignore")
+              writer.writeheader()
+              writer.writerows(merged)
+
+          print(f"Fusion terminée : {len(merged)} lignes "
+                f"({sum(r['Marché']=='SBF120' for r in merged)} SBF120, "
+                f"{sum(r['Marché']=='Nasdaq-100' for r in merged)} Nasdaq-100).")
+          PY
 
       - name: Générer les données du tableau de bord
         id: dashboard
@@ -88,6 +140,8 @@ jobs:
               signals.append({
                   "name": r.get("Société", ""),
                   "ticker": r.get("Ticker", ""),
+                  "market": r.get("Marché", "SBF120"),
+                  "currency": r.get("Devise", "EUR"),
                   "date": r.get("Date croisement", ""),
                   "status": status,
                   "ema15": r.get("EMA 15", ""),
@@ -176,10 +230,10 @@ jobs:
               lines = ["Nouveaux signaux EMA 15/30 confirmés", ""]
               for r in new_rows:
                   lines.extend([
-                      f"{r.get('Société', '')} ({r.get('Ticker', '')})",
+                      f"{r.get('Société', '')} ({r.get('Ticker', '')}) – {r.get('Marché', 'SBF120')}",
                       f"Sens : {r.get('Sens', '')}",
                       f"Date : {r.get('Date croisement', '')}",
-                      f"Clôture : {r.get('Cours clôture', '')}",
+                      f"Clôture : {r.get('Cours clôture', '')} {r.get('Devise', 'EUR')}",
                       f"EMA15 {r.get('EMA 15', '')} / EMA30 {r.get('EMA 30', '')}",
                       ""
                   ])

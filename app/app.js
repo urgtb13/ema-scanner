@@ -69,7 +69,7 @@ let hourlySignals=[],hourlySelected=null,hourlyChartCache=null;
 function renderHourly(){
  const host=$("#hourly-list");
  if(!host)return;
- const q=$("#search").value.trim().toLowerCase();
+ const q=$("#hourly-search").value.trim().toLowerCase();
  const rows=hourlySignals.filter(x=>(x.name+" "+x.ticker).toLowerCase().includes(q));
  host.innerHTML=rows.length?rows.map(x=>`<article class="signal-wrap"><div class="signal"><div class="signal-info"><h3>${escapeHtml(x.name)} <small>${escapeHtml(x.ticker)}</small></h3><p>${escapeHtml(x.market)} · ${new Date(x.date).toLocaleString("fr-FR")}</p><p>Cours: ${Number(x.close).toFixed(2)} · EMA15: ${Number(x.ema15).toFixed(2)} · EMA30: ${Number(x.ema30).toFixed(2)}</p><p>Pente: ${x.angle}° · ${x.slope_atr} ATR · ${x.strength==="strong"?"forte":x.strength==="moderate"?"modérée":"faible"}</p></div><div class="signal-actions"><span class="badge ${x.status==="buy"?"up":x.status==="sell"?"down":"hourly-weak-badge"}">${x.status==="weak"?"Croisement faible":x.direction==="BUY"?"Croisement haussier":"Croisement baissier"}</span><button class="chart-toggle" data-hourly="${escapeHtml(x.ticker)}">${hourlySelected===x.ticker?"Fermer le graphique":"Voir le graphique"}</button></div></div>${hourlySelected===x.ticker?`<section class="chart-panel"><div class="chart-heading"><strong>${escapeHtml(x.name)} · 1 heure</strong><span>EMA15 bleu · EMA30 rouge · Volume</span></div><div id="hourly-chart-${safeId(x.ticker)}" class="hourly-chart"></div></section>`:""}</article>`).join(""):'<div class="empty">Aucun croisement récent pour cette sélection.</div>';
  host.querySelectorAll("[data-hourly]").forEach(b=>b.onclick=()=>{hourlySelected=hourlySelected===b.dataset.hourly?null:b.dataset.hourly;renderHourly();if(hourlySelected)mountHourlyChart(hourlySelected);});
@@ -95,4 +95,4 @@ async function loadHourly(){
  catch(e){$("#hourly-list").innerHTML='<div class="empty">Données horaires pas encore publiées. Le premier scan doit se terminer dans GitHub Actions.</div>';}
 }
 document.querySelectorAll("[data-mode]").forEach(b=>b.onclick=()=>{document.querySelectorAll("[data-mode]").forEach(x=>x.classList.toggle("active",x===b));$("#daily-view").hidden=b.dataset.mode!=="daily";$("#hourly-view").hidden=b.dataset.mode!=="hourly";if(b.dataset.mode==="hourly")loadHourly();});
-$("#search").addEventListener("input",()=>{if(!$("#hourly-view").hidden)renderHourly();});
+$("#hourly-search").addEventListener("input",renderHourly);

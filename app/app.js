@@ -5,25 +5,37 @@ function chartSymbol(x){
  if(String(x.market||"").toUpperCase().includes("NASDAQ")) return "NASDAQ:"+t.replace(/\.(O|N)$/i,"");
  return "EURONEXT:"+t.replace(/\.(PA|AS)$/i,"");
 }
-function mountChart(x){
+let chartDataCache=null,chartLibPromise=null,activeChart=null;
+function loadChartLib(){
+ if(window.LightweightCharts)return Promise.resolve();
+ if(chartLibPromise)return chartLibPromise;
+ chartLibPromise=new Promise((resolve,reject)=>{const s=document.createElement("script");s.src="https://unpkg.com/lightweight-charts@4.2.2/dist/lightweight-charts.standalone.production.js";s.onload=resolve;s.onerror=reject;document.head.appendChild(s);});
+ return chartLibPromise;
+}
+async function mountChart(x){
  const host=document.getElementById("tradingview_"+safeId(x.ticker));
  if(!host||host.dataset.loaded==="1")return;
  host.dataset.loaded="1";
- const config={
-  autosize:false,height:760,width:"100%",symbol:chartSymbol(x),interval:"D",timezone:"Etc/UTC",theme:"light",style:"1",locale:"fr",
-  withdateranges:true,hide_side_toolbar:true,allow_symbol_change:false,save_image:false,
-  details:false,hotlist:false,calendar:false,hide_volume:false,
-  studies:[
-   {id:"MAExp@tv-basicstudies",version:"60",inputs:{length:15}},
-   {id:"MAExp@tv-basicstudies",version:"60",inputs:{length:30}}
-  ]
- };
- const script=document.createElement("script");
- script.type="text/javascript";
- script.src="https://s3.tradingview.com/external-embedding/embed-widget-advanced-chart.js";
- script.async=true;
- script.text=JSON.stringify(config);
- host.appendChild(script);
+ host.innerHTML='<div class="chart-toolbar"><button data-range="1m">1M</button><button data-range="3m" class="active">3M</button><button data-range="6m">6M</button><button data-range="1y">1A</button></div><div class="ema-legend"><span class="ema15-key">EMA15</span><span class="ema30-key">EMA30</span></div><div class="light-chart"></div>';
+ const panel=host.querySelector(".light-chart");
+ try{
+  await loadChartLib();
+  if(!chartDataCache){const r=await fetch("chart_data.json?"+Date.now(),{cache:"no-store"});if(!r.ok)throw Error("Historique indisponible");chartDataCache=await r.json();}
+  const rows=chartDataCache[x.ticker]||[];
+  if(!rows.length)throw Error("Pas d'historique disponible pour ce ticker.");
+  const chart=LightweightCharts.createChart(panel,{width:panel.clientWidth,height:650,layout:{background:{color:"#ffffff"},textColor:"#475467"},grid:{vertLines:{color:"#eef1f5"},horzLines:{color:"#eef1f5"}},rightPriceScale:{borderColor:"#d8dee8"},timeScale:{borderColor:"#d8dee8",timeVisible:false},crosshair:{mode:1}});
+  const candles=chart.addCandlestickSeries({upColor:"#16a36a",downColor:"#e05252",borderUpColor:"#16a36a",borderDownColor:"#e05252",wickUpColor:"#16a36a",wickDownColor:"#e05252"});
+  const ema15=chart.addLineSeries({color:"#1976D2",lineWidth:2,title:"EMA15"});
+  const ema30=chart.addLineSeries({color:"#E53935",lineWidth:2,title:"EMA30"});
+  candles.setData(rows.map(r=>({time:r.time,open:r.open,high:r.high,low:r.low,close:r.close})));
+  ema15.setData(rows.map(r=>({time:r.time,value:r.ema15})));
+  ema30.setData(rows.map(r=>({time:r.time,value:r.ema30})));
+  const applyRange=(range)=>{const days=range==="1m"?22:range==="3m"?66:range==="6m"?132:rows.length;const slice=rows.slice(-days);if(slice.length)chart.timeScale().setVisibleRange({from:slice[0].time,to:rows[rows.length-1].time});host.querySelectorAll("[data-range]").forEach(b=>b.classList.toggle("active",b.dataset.range===range));};
+  host.querySelectorAll("[data-range]").forEach(b=>b.onclick=()=>applyRange(b.dataset.range));
+  applyRange("3m");
+  const ro=new ResizeObserver(()=>chart.applyOptions({width:panel.clientWidth}));ro.observe(panel);
+  activeChart={chart,ro};
+ }catch(e){panel.innerHTML='<div class="chart-error">'+escapeHtml(e.message||"Erreur de chargement du graphique")+'</div>';}
 }
 function safeId(s){return String(s||"").replace(/[^a-zA-Z0-9_-]/g,"_");}
 function render(){
@@ -32,7 +44,7 @@ function render(){
  $("#bull").textContent=data.filter(x=>x.status==="bull").length;
  $("#bear").textContent=data.filter(x=>x.status==="bear").length;
  $("#forming").textContent=data.filter(x=>x.status==="forming").length;
- $("#list").innerHTML=filtered.length?filtered.map(x=>`<article class="signal-wrap"><div class="signal"><div class="signal-info"><h3>${escapeHtml(x.name||x.ticker)}</h3><p>${escapeHtml(x.ticker||"")} · ${escapeHtml(x.market||"")} · ${escapeHtml(x.date||"")}</p><p>Cours: ${Number(x.close).toFixed(2)} ${x.currency==="USD"?"$":"€"} · EMA15: ${Number(x.ema15).toFixed(2)} · EMA30: ${Number(x.ema30).toFixed(2)}</p></div><div class="signal-actions"><span class="badge ${x.status==="bull"?"up":x.status==="bear"?"down":"pending"}">${x.status==="bull"?"Croisement haussier":x.status==="bear"?"Croisement baissier":"EMA proches"}</span><button class="chart-toggle" data-ticker="${escapeHtml(x.ticker)}" aria-expanded="${selectedTicker===x.ticker}">${selectedTicker===x.ticker?"Fermer le graphique":"Voir le graphique"}</button></div></div>${selectedTicker===x.ticker?`<section class="chart-panel"><div class="chart-heading"><strong>${escapeHtml(x.name||x.ticker)} · Graphique TradingView</strong><span>EMA 15 et EMA 30 activées</span></div><div class="tradingview-widget-container" id="tradingview_${safeId(x.ticker)}"><div class="tradingview-widget-container__widget"></div></div><p class="chart-note">Les deux courbes affichées sont les moyennes mobiles exponentielles EMA15 et EMA30. Les données peuvent être différées selon la place de cotation.</p></section>`:""}</article>`).join(""):'<div class="empty">Aucun signal pour cette sélection.</div>';
+ $("#list").innerHTML=filtered.length?filtered.map(x=>`<article class="signal-wrap"><div class="signal"><div class="signal-info"><h3>${escapeHtml(x.name||x.ticker)}</h3><p>${escapeHtml(x.ticker||"")} · ${escapeHtml(x.market||"")} · ${escapeHtml(x.date||"")}</p><p>Cours: ${Number(x.close).toFixed(2)} ${x.currency==="USD"?"$":"€"} · EMA15: ${Number(x.ema15).toFixed(2)} · EMA30: ${Number(x.ema30).toFixed(2)}</p></div><div class="signal-actions"><span class="badge ${x.status==="bull"?"up":x.status==="bear"?"down":"pending"}">${x.status==="bull"?"Croisement haussier":x.status==="bear"?"Croisement baissier":"EMA proches"}</span><button class="chart-toggle" data-ticker="${escapeHtml(x.ticker)}" aria-expanded="${selectedTicker===x.ticker}">${selectedTicker===x.ticker?"Fermer le graphique":"Voir le graphique"}</button></div></div>${selectedTicker===x.ticker?`<section class="chart-panel"><div class="chart-heading"><strong>${escapeHtml(x.name||x.ticker)} · Graphique TradingView</strong><span>EMA15 bleu · EMA30 rouge</span></div><div class="tradingview-widget-container" id="tradingview_${safeId(x.ticker)}"><div class="tradingview-widget-container__widget"></div></div><p class="chart-note">Les deux courbes affichées sont les moyennes mobiles exponentielles EMA15 et EMA30. Les données peuvent être différées selon la place de cotation.</p></section>`:""}</article>`).join(""):'<div class="empty">Aucun signal pour cette sélection.</div>';
  document.querySelectorAll(".chart-toggle").forEach(b=>b.onclick=()=>{selectedTicker=selectedTicker===b.dataset.ticker?null:b.dataset.ticker;render();if(selectedTicker){const x=data.find(y=>y.ticker===selectedTicker);if(x)mountChart(x);}});
  if(selectedTicker){const x=data.find(y=>y.ticker===selectedTicker);if(x)mountChart(x);}
 }

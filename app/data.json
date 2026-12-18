@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-18T13:32:25.653289+00:00",
+  "updated": "2026-12-18T13:36:30.567098+00:00",
   "source": "Scanner EMA V24",
   "signals": [
     {
@@ -9,10 +9,10 @@
       "currency": "EUR",
       "date": "2026-12-17",
       "status": "bear",
-      "ema15": "8.5099",
-      "ema30": "8.5748",
-      "close": "7.818",
-      "spread": "-0.757",
+      "ema15": "8.5052",
+      "ema30": "8.5724",
+      "close": "7.78",
+      "spread": "-0.784",
       "volume": "0.22"
     },
     {
@@ -22,10 +22,10 @@
       "currency": "EUR",
       "date": "2026-12-14",
       "status": "bear",
-      "ema15": "54.4033",
-      "ema30": "54.9337",
-      "close": "52.68",
-      "spread": "-0.966",
+      "ema15": "54.3983",
+      "ema30": "54.9311",
+      "close": "52.64",
+      "spread": "-0.97",
       "volume": "0.33"
     },
     {
@@ -35,10 +35,10 @@
       "currency": "EUR",
       "date": "2026-12-14",
       "status": "bear",
-      "ema15": "379.8874",
-      "ema30": "385.2918",
-      "close": "365.2",
-      "spread": "-1.403",
+      "ema15": "379.8624",
+      "ema30": "385.2789",
+      "close": "365.0",
+      "spread": "-1.406",
       "volume": "0.34"
     },
     {
@@ -113,10 +113,10 @@
       "currency": "EUR",
       "date": "2026-12-18",
       "status": "forming",
-      "ema15": "186.6573",
-      "ema30": "186.6654",
-      "close": "181.86",
-      "spread": "-0.004",
+      "ema15": "186.6698",
+      "ema30": "186.6718",
+      "close": "181.96",
+      "spread": "-0.001",
       "volume": "0.23"
     },
     {
@@ -126,10 +126,10 @@
       "currency": "EUR",
       "date": "2026-12-18",
       "status": "forming",
-      "ema15": "15.8734",
-      "ema30": "15.8677",
-      "close": "16.39",
-      "spread": "0.036",
+      "ema15": "15.8797",
+      "ema30": "15.8709",
+      "close": "16.44",
+      "spread": "0.055",
       "volume": "2.69"
     },
     {
@@ -178,10 +178,10 @@
       "currency": "EUR",
       "date": "",
       "status": "forming",
-      "ema15": "49.9238",
-      "ema30": "49.5342",
-      "close": "49.5",
-      "spread": "0.787",
+      "ema15": "49.9176",
+      "ema30": "49.5309",
+      "close": "49.45",
+      "spread": "0.781",
       "volume": "0.29"
     },
     {
@@ -191,10 +191,10 @@
       "currency": "EUR",
       "date": "",
       "status": "forming",
-      "ema15": "198.4101",
-      "ema30": "198.1018",
-      "close": "196.88",
-      "spread": "0.156",
+      "ema15": "198.4226",
+      "ema30": "198.1082",
+      "close": "196.98",
+      "spread": "0.159",
       "volume": "0.25"
     },
     {
@@ -204,11 +204,11 @@
       "currency": "EUR",
       "date": "",
       "status": "forming",
-      "ema15": "8.8965",
-      "ema30": "9.7042",
-      "close": "8.52",
-      "spread": "-8.324",
-      "volume": "0.12"
+      "ema15": "8.8955",
+      "ema30": "9.7037",
+      "close": "8.512",
+      "spread": "-8.329",
+      "volume": "0.13"
     },
     {
       "name": "Alten",
@@ -230,11 +230,11 @@
       "currency": "EUR",
       "date": "",
       "status": "forming",
-      "ema15": "32.0408",
-      "ema30": "32.8738",
-      "close": "31.52",
-      "spread": "-2.534",
-      "volume": "0.14"
+      "ema15": "32.0383",
+      "ema30": "32.8725",
+      "close": "31.5",
+      "spread": "-2.538",
+      "volume": "0.15"
     },
     {
       "name": "Argan",
@@ -256,10 +256,10 @@
       "currency": "EUR",
       "date": "",
       "status": "forming",
-      "ema15": "54.8706",
-      "ema30": "55.339",
-      "close": "53.3",
-      "spread": "-0.846",
+      "ema15": "54.8644",
+      "ema30": "55.3358",
+      "close": "53.25",
+      "spread": "-0.852",
       "volume": "0.17"
     },
     {
@@ -269,10 +269,10 @@
       "currency": "EUR",
       "date": "",
       "status": "forming",
-      "ema15": "22.9166",
-      "ema30": "23.0416",
-      "close": "23.34",
-      "spread": "-0.542",
+      "ema15": "22.9141",
+      "ema30": "23.0403",
+      "close": "23.32",
+      "spread": "-0.548",
       "volume": "0.37"
     },
     {
@@ -282,10 +282,10 @@
       "currency": "EUR",
       "date": "",
       "status": "forming",
-      "ema15": "9.9025",
-      "ema30": "9.8112",
-      "close": "9.78",
-      "spread": "0.93",
+      "ema15": "9.9019",
+      "ema30": "9.8109",
+      "close": "9.775",
+      "spread": "0.927",
       "volume": "0.34"
     },
     {
@@ -334,11 +334,11 @@
       "currency": "EUR",
       "date": "",
       "status": "forming",
-      "ema15": "32.2265",
-      "ema30": "31.515",
-      "close": "32.12",
-      "spread": "2.258",
-      "volume": "0.16"
+      "ema15": "32.2327",
+      "ema30": "31.5182",
+      "close": "32.17",
+      "spread": "2.267",
+      "volume": "0.17"
     },
     {
       "name": "Capgemini",
@@ -347,11 +347,11 @@
       "currency": "EUR",
       "date": "",
       "status": "forming",
-      "ema15": "124.2559",
-      "ema30": "123.2358",
-      "close": "127.15",
-      "spread": "0.828",
-      "volume": "0.43"
+      "ema15": "124.2622",
+      "ema30": "123.2391",
+      "close": "127.2",
+      "spread": "0.83",
+      "volume": "0.44"
     },
     {
       "name": "Carmila",
@@ -373,10 +373,10 @@
       "currency": "EUR",
       "date": "",
       "status": "forming",
-      "ema15": "13.4743",
-      "ema30": "13.7166",
-      "close": "12.98",
-      "spread": "-1.766",
+      "ema15": "13.4755",
+      "ema30": "13.7172",
+      "close": "12.99",
+      "spread": "-1.762",
       "volume": "0.17"
     },
     {
@@ -399,11 +399,11 @@
       "currency": "EUR",
       "date": "",
       "status": "forming",
-      "ema15": "15.376",
-      "ema30": "15.5193",
-      "close": "15.1",
-      "spread": "-0.923",
-      "volume": "0.23"
+      "ema15": "15.3748",
+      "ema30": "15.5186",
+      "close": "15.09",
+      "spread": "-0.927",
+      "volume": "0.24"
     },
     {
       "name": "DBV Technologies",
@@ -425,10 +425,10 @@
       "currency": "EUR",
       "date": "",
       "status": "forming",
-      "ema15": "67.2454",
-      "ema30": "67.1344",
-      "close": "65.5",
-      "spread": "0.165",
+      "ema15": "67.2429",
+      "ema30": "67.1331",
+      "close": "65.48",
+      "spread": "0.164",
       "volume": "0.16"
     },
     {
@@ -438,10 +438,10 @@
       "currency": "EUR",
       "date": "",
       "status": "forming",
-      "ema15": "23.0511",
-      "ema30": "23.2226",
-      "close": "23.19",
-      "spread": "-0.739",
+      "ema15": "23.0573",
+      "ema30": "23.2258",
+      "close": "23.24",
+      "spread": "-0.725",
       "volume": "0.18"
     },
     {
@@ -464,10 +464,10 @@
       "currency": "EUR",
       "date": "",
       "status": "forming",
-      "ema15": "110.4206",
-      "ema30": "109.1432",
-      "close": "111.15",
-      "spread": "1.17",
+      "ema15": "110.4143",
+      "ema30": "109.14",
+      "close": "111.1",
+      "spread": "1.168",
       "volume": "0.33"
     },
     {
@@ -503,10 +503,10 @@
       "currency": "EUR",
       "date": "",
       "status": "forming",
-      "ema15": "25.8177",
-      "ema30": "25.384",
-      "close": "25.82",
-      "spread": "1.709",
+      "ema15": "25.819",
+      "ema30": "25.3847",
+      "close": "25.83",
+      "spread": "1.711",
       "volume": "0.24"
     },
     {
@@ -529,11 +529,11 @@
       "currency": "EUR",
       "date": "",
       "status": "forming",
-      "ema15": "166.8529",
-      "ema30": "169.4907",
-      "close": "155.35",
-      "spread": "-1.556",
-      "volume": "0.24"
+      "ema15": "166.7967",
+      "ema30": "169.4616",
+      "close": "154.9",
+      "spread": "-1.573",
+      "volume": "0.26"
     },
     {
       "name": "Eurazeo",
@@ -555,11 +555,11 @@
       "currency": "EUR",
       "date": "",
       "status": "forming",
-      "ema15": "0.8148",
-      "ema30": "0.7997",
-      "close": "0.805",
-      "spread": "1.88",
-      "volume": "4.11"
+      "ema15": "0.8154",
+      "ema30": "0.8001",
+      "close": "0.81",
+      "spread": "1.917",
+      "volume": "4.12"
     },
     {
       "name": "Eurofins Scientific",
@@ -568,10 +568,10 @@
       "currency": "EUR",
       "date": "",
       "status": "forming",
-      "ema15": "90.499",
-      "ema30": "88.7147",
-      "close": "92.38",
-      "spread": "2.011",
+      "ema15": "90.514",
+      "ema30": "88.7225",
+      "close": "92.5",
+      "spread": "2.019",
       "volume": "0.09"
     },
     {
@@ -581,10 +581,10 @@
       "currency": "EUR",
       "date": "",
       "status": "forming",
-      "ema15": "1852.9581",
-      "ema30": "1859.6706",
-      "close": "1850.6",
-      "spread": "-0.361",
+      "ema15": "1852.9244",
+      "ema30": "1859.6532",
+      "close": "1850.33",
+      "spread": "-0.362",
       "volume": "0.0"
     },
     {
@@ -594,11 +594,11 @@
       "currency": "EUR",
       "date": "",
       "status": "forming",
-      "ema15": "1.6637",
-      "ema30": "1.6832",
-      "close": "1.65",
-      "spread": "-1.155",
-      "volume": "0.33"
+      "ema15": "1.6635",
+      "ema30": "1.683",
+      "close": "1.648",
+      "spread": "-1.163",
+      "volume": "0.34"
     },
     {
       "name": "Exail Technologies",
@@ -607,10 +607,10 @@
       "currency": "EUR",
       "date": "",
       "status": "forming",
-      "ema15": "128.2006",
-      "ema30": "127.4185",
-      "close": "129.0",
-      "spread": "0.614",
+      "ema15": "128.1756",
+      "ema30": "127.4056",
+      "close": "128.8",
+      "spread": "0.604",
       "volume": "0.12"
     },
     {
@@ -620,10 +620,10 @@
       "currency": "EUR",
       "date": "",
       "status": "forming",
-      "ema15": "22.7179",
-      "ema30": "22.3408",
-      "close": "23.37",
-      "spread": "1.688",
+      "ema15": "22.7167",
+      "ema30": "22.3401",
+      "close": "23.36",
+      "spread": "1.685",
       "volume": "0.23"
     },
     {
@@ -633,10 +633,10 @@
       "currency": "EUR",
       "date": "",
       "status": "forming",
-      "ema15": "195.2422",
-      "ema30": "192.852",
-      "close": "200.4",
-      "spread": "1.239",
+      "ema15": "195.2172",
+      "ema30": "192.8391",
+      "close": "200.2",
+      "spread": "1.233",
       "volume": "0.19"
     },
     {
@@ -659,10 +659,10 @@
       "currency": "EUR",
       "date": "",
       "status": "forming",
-      "ema15": "11.0193",
-      "ema30": "10.9291",
-      "close": "10.5",
-      "spread": "0.825",
+      "ema15": "11.0093",
+      "ema30": "10.9239",
+      "close": "10.42",
+      "spread": "0.781",
       "volume": "0.39"
     },
     {
@@ -672,11 +672,11 @@
       "currency": "EUR",
       "date": "",
       "status": "forming",
-      "ema15": "20.6172",
-      "ema30": "20.4366",
-      "close": "20.52",
-      "spread": "0.884",
-      "volume": "0.06"
+      "ema15": "20.6222",
+      "ema30": "20.4391",
+      "close": "20.56",
+      "spread": "0.895",
+      "volume": "0.07"
     },
     {
       "name": "Hermès",
@@ -685,10 +685,10 @@
       "currency": "EUR",
       "date": "",
       "status": "forming",
-      "ema15": "1225.0793",
-      "ema30": "1255.6658",
-      "close": "1172.0",
-      "spread": "-2.436",
+      "ema15": "1224.9543",
+      "ema30": "1255.6013",
+      "close": "1171.0",
+      "spread": "-2.441",
       "volume": "0.37"
     },
     {
@@ -698,10 +698,10 @@
       "currency": "EUR",
       "date": "",
       "status": "forming",
-      "ema15": "389.0674",
-      "ema30": "384.3958",
-      "close": "383.5",
-      "spread": "1.215",
+      "ema15": "388.9424",
+      "ema30": "384.3313",
+      "close": "382.5",
+      "spread": "1.2",
       "volume": "0.18"
     },
     {
@@ -724,11 +724,11 @@
       "currency": "EUR",
       "date": "",
       "status": "forming",
-      "ema15": "24.7235",
-      "ema30": "24.5536",
-      "close": "24.54",
-      "spread": "0.692",
-      "volume": "1.03"
+      "ema15": "24.716",
+      "ema30": "24.5498",
+      "close": "24.48",
+      "spread": "0.677",
+      "volume": "1.04"
     },
     {
       "name": "Inventiva",
@@ -737,10 +737,10 @@
       "currency": "EUR",
       "date": "",
       "status": "forming",
-      "ema15": "1.5232",
-      "ema30": "2.1499",
-      "close": "0.644",
-      "spread": "-29.152",
+      "ema15": "1.523",
+      "ema30": "2.1498",
+      "close": "0.643",
+      "spread": "-29.155",
       "volume": "0.34"
     },
     {
@@ -789,10 +789,10 @@
       "currency": "EUR",
       "date": "",
       "status": "forming",
-      "ema15": "165.2681",
-      "ema30": "173.5913",
-      "close": "150.62",
-      "spread": "-4.795",
+      "ema15": "165.2356",
+      "ema30": "173.5746",
+      "close": "150.36",
+      "spread": "-4.804",
       "volume": "0.37"
     },
     {
@@ -802,10 +802,10 @@
       "currency": "EUR",
       "date": "",
       "status": "forming",
-      "ema15": "38.8076",
-      "ema30": "38.2472",
-      "close": "39.3",
-      "spread": "1.465",
+      "ema15": "38.8051",
+      "ema30": "38.2459",
+      "close": "39.28",
+      "spread": "1.462",
       "volume": "0.23"
     },
     {
@@ -815,10 +815,10 @@
       "currency": "EUR",
       "date": "",
       "status": "forming",
-      "ema15": "454.6592",
-      "ema30": "448.3234",
-      "close": "450.25",
-      "spread": "1.413",
+      "ema15": "454.6654",
+      "ema30": "448.3266",
+      "close": "450.3",
+      "spread": "1.414",
       "volume": "0.2"
     },
     {
@@ -858,7 +858,7 @@
       "ema30": "10.0461",
       "close": "10.08",
       "spread": "0.745",
-      "volume": "0.33"
+      "volume": "0.34"
     },
     {
       "name": "Michelin",
@@ -867,10 +867,10 @@
       "currency": "EUR",
       "date": "",
       "status": "forming",
-      "ema15": "32.0093",
-      "ema30": "32.157",
-      "close": "31.72",
-      "spread": "-0.459",
+      "ema15": "32.0081",
+      "ema30": "32.1564",
+      "close": "31.71",
+      "spread": "-0.461",
       "volume": "0.29"
     },
     {
@@ -906,10 +906,10 @@
       "currency": "EUR",
       "date": "",
       "status": "forming",
-      "ema15": "15.913",
-      "ema30": "15.4759",
-      "close": "16.79",
-      "spread": "2.824",
+      "ema15": "15.9136",
+      "ema30": "15.4762",
+      "close": "16.795",
+      "spread": "2.826",
       "volume": "0.25"
     },
     {
@@ -932,10 +932,10 @@
       "currency": "EUR",
       "date": "",
       "status": "forming",
-      "ema15": "11.8912",
-      "ema30": "12.2165",
-      "close": "11.69",
-      "spread": "-2.662",
+      "ema15": "11.8925",
+      "ema30": "12.2171",
+      "close": "11.7",
+      "spread": "-2.657",
       "volume": "0.27"
     },
     {
@@ -945,10 +945,10 @@
       "currency": "EUR",
       "date": "",
       "status": "forming",
-      "ema15": "103.5245",
-      "ema30": "103.104",
-      "close": "101.5",
-      "spread": "0.408",
+      "ema15": "103.5308",
+      "ema30": "103.1072",
+      "close": "101.55",
+      "spread": "0.411",
       "volume": "0.3"
     },
     {
@@ -958,10 +958,10 @@
       "currency": "EUR",
       "date": "",
       "status": "forming",
-      "ema15": "33.2735",
-      "ema30": "33.6561",
-      "close": "33.07",
-      "spread": "-1.137",
+      "ema15": "33.2723",
+      "ema30": "33.6554",
+      "close": "33.06",
+      "spread": "-1.138",
       "volume": "0.14"
     },
     {
@@ -984,10 +984,10 @@
       "currency": "EUR",
       "date": "",
       "status": "forming",
-      "ema15": "57.3961",
-      "ema30": "55.7756",
-      "close": "56.3",
-      "spread": "2.905",
+      "ema15": "57.3899",
+      "ema30": "55.7724",
+      "close": "56.25",
+      "spread": "2.9",
       "volume": "0.14"
     },
     {
@@ -997,10 +997,10 @@
       "currency": "EUR",
       "date": "",
       "status": "forming",
-      "ema15": "52.6874",
-      "ema30": "53.2932",
-      "close": "52.7",
-      "spread": "-1.137",
+      "ema15": "52.6749",
+      "ema30": "53.2867",
+      "close": "52.6",
+      "spread": "-1.148",
       "volume": "0.22"
     },
     {
@@ -1010,10 +1010,10 @@
       "currency": "EUR",
       "date": "",
       "status": "forming",
-      "ema15": "310.655",
-      "ema30": "308.5915",
-      "close": "309.7",
-      "spread": "0.669",
+      "ema15": "310.6675",
+      "ema30": "308.598",
+      "close": "309.8",
+      "spread": "0.671",
       "volume": "0.18"
     },
     {
@@ -1023,10 +1023,10 @@
       "currency": "EUR",
       "date": "",
       "status": "forming",
-      "ema15": "72.9403",
-      "ema30": "72.9125",
-      "close": "70.52",
-      "spread": "0.038",
+      "ema15": "72.9428",
+      "ema30": "72.9138",
+      "close": "70.54",
+      "spread": "0.04",
       "volume": "0.27"
     },
     {
@@ -1036,10 +1036,10 @@
       "currency": "EUR",
       "date": "",
       "status": "forming",
-      "ema15": "96.9122",
-      "ema30": "93.4881",
-      "close": "96.58",
-      "spread": "3.663",
+      "ema15": "96.9209",
+      "ema30": "93.4926",
+      "close": "96.65",
+      "spread": "3.667",
       "volume": "0.12"
     },
     {
@@ -1049,11 +1049,11 @@
       "currency": "EUR",
       "date": "",
       "status": "forming",
-      "ema15": "228.1083",
-      "ema30": "232.037",
-      "close": "230.25",
-      "spread": "-1.693",
-      "volume": "0.19"
+      "ema15": "228.0833",
+      "ema30": "232.0241",
+      "close": "230.05",
+      "spread": "-1.698",
+      "volume": "0.2"
     },
     {
       "name": "Sodexo",
@@ -1088,11 +1088,11 @@
       "currency": "EUR",
       "date": "",
       "status": "forming",
-      "ema15": "10.785",
-      "ema30": "10.9168",
-      "close": "10.58",
-      "spread": "-1.207",
-      "volume": "0.4"
+      "ema15": "10.7875",
+      "ema30": "10.9181",
+      "close": "10.6",
+      "spread": "-1.196",
+      "volume": "0.48"
     },
     {
       "name": "Technip Energies",
@@ -1101,11 +1101,11 @@
       "currency": "EUR",
       "date": "",
       "status": "forming",
-      "ema15": "34.3467",
-      "ema30": "33.8998",
-      "close": "35.12",
-      "spread": "1.318",
-      "volume": "0.19"
+      "ema15": "34.3442",
+      "ema30": "33.8985",
+      "close": "35.1",
+      "spread": "1.315",
+      "volume": "0.2"
     },
     {
       "name": "Teleperformance",
@@ -1114,10 +1114,10 @@
       "currency": "EUR",
       "date": "",
       "status": "forming",
-      "ema15": "63.1322",
-      "ema30": "65.8889",
-      "close": "59.68",
-      "spread": "-4.184",
+      "ema15": "63.1397",
+      "ema30": "65.8927",
+      "close": "59.74",
+      "spread": "-4.178",
       "volume": "0.13"
     },
     {
@@ -1140,11 +1140,11 @@
       "currency": "EUR",
       "date": "",
       "status": "forming",
-      "ema15": "77.4466",
-      "ema30": "78.4699",
-      "close": "76.19",
-      "spread": "-1.304",
-      "volume": "0.34"
+      "ema15": "77.4528",
+      "ema30": "78.4731",
+      "close": "76.24",
+      "spread": "-1.3",
+      "volume": "0.36"
     },
     {
       "name": "Trigano",
@@ -1153,10 +1153,10 @@
       "currency": "EUR",
       "date": "",
       "status": "forming",
-      "ema15": "127.5419",
-      "ema30": "128.1102",
-      "close": "125.8",
-      "spread": "-0.444",
+      "ema15": "127.5669",
+      "ema30": "128.1231",
+      "close": "126.0",
+      "spread": "-0.434",
       "volume": "0.11"
     },
     {
@@ -1166,11 +1166,11 @@
       "currency": "EUR",
       "date": "",
       "status": "forming",
-      "ema15": "3.6862",
-      "ema30": "3.757",
-      "close": "4.036",
-      "spread": "-1.883",
-      "volume": "0.23"
+      "ema15": "3.6872",
+      "ema30": "3.7575",
+      "close": "4.044",
+      "spread": "-1.87",
+      "volume": "0.24"
     },
     {
       "name": "Unibail-Rodamco-Westfield",
@@ -1179,10 +1179,10 @@
       "currency": "EUR",
       "date": "",
       "status": "forming",
-      "ema15": "94.0702",
-      "ema30": "93.5294",
-      "close": "94.64",
-      "spread": "0.578",
+      "ema15": "94.0652",
+      "ema30": "93.5268",
+      "close": "94.6",
+      "spread": "0.576",
       "volume": "0.16"
     },
     {
@@ -1192,10 +1192,10 @@
       "currency": "EUR",
       "date": "",
       "status": "forming",
-      "ema15": "11.3092",
-      "ema30": "11.4529",
-      "close": "10.97",
-      "spread": "-1.254",
+      "ema15": "11.3042",
+      "ema30": "11.4503",
+      "close": "10.93",
+      "spread": "-1.275",
       "volume": "0.14"
     },
     {
@@ -1218,11 +1218,11 @@
       "currency": "EUR",
       "date": "",
       "status": "forming",
-      "ema15": "64.6107",
-      "ema30": "64.3754",
-      "close": "63.5",
-      "spread": "0.366",
-      "volume": "0.12"
+      "ema15": "64.5982",
+      "ema30": "64.3689",
+      "close": "63.4",
+      "spread": "0.356",
+      "volume": "0.13"
     },
     {
       "name": "Vinci",
@@ -1231,10 +1231,10 @@
       "currency": "EUR",
       "date": "",
       "status": "forming",
-      "ema15": "117.1405",
-      "ema30": "115.7008",
-      "close": "117.175",
-      "spread": "1.244",
+      "ema15": "117.1374",
+      "ema30": "115.6992",
+      "close": "117.15",
+      "spread": "1.243",
       "volume": "0.24"
     },
     {
@@ -1248,7 +1248,7 @@
       "ema30": "361.2803",
       "close": "370.5",
       "spread": "2.046",
-      "volume": "0.18"
+      "volume": "0.19"
     },
     {
       "name": "Viridien",
@@ -1283,11 +1283,11 @@
       "currency": "EUR",
       "date": "",
       "status": "forming",
-      "ema15": "147.5777",
-      "ema30": "144.6977",
-      "close": "164.7",
-      "spread": "1.99",
-      "volume": "1.65"
+      "ema15": "147.4902",
+      "ema30": "144.6526",
+      "close": "164.0",
+      "spread": "1.962",
+      "volume": "1.66"
     },
     {
       "name": "Wendel",
@@ -1296,11 +1296,11 @@
       "currency": "EUR",
       "date": "",
       "status": "forming",
-      "ema15": "86.7535",
-      "ema30": "86.2677",
-      "close": "84.9",
-      "spread": "0.563",
-      "volume": "0.15"
+      "ema15": "86.741",
+      "ema30": "86.2612",
+      "close": "84.8",
+      "spread": "0.556",
+      "volume": "0.16"
     },
     {
       "name": "Worldline",

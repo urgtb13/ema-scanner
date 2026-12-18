@@ -12,11 +12,23 @@ function loadChartLib(){
  chartLibPromise=new Promise((resolve,reject)=>{const s=document.createElement("script");s.src="https://unpkg.com/lightweight-charts@4.2.2/dist/lightweight-charts.standalone.production.js";s.onload=resolve;s.onerror=reject;document.head.appendChild(s);});
  return chartLibPromise;
 }
+function calcBollinger(rows,period=20,multiplier=2){
+ const out=[];
+ for(let i=period-1;i<rows.length;i++){
+  const values=rows.slice(i-period+1,i+1).map(r=>Number(r.close)).filter(Number.isFinite);
+  if(values.length!==period)continue;
+  const mean=values.reduce((a,b)=>a+b,0)/period;
+  const variance=values.reduce((a,b)=>a+Math.pow(b-mean,2),0)/period;
+  const sd=Math.sqrt(variance);
+  out.push({time:rows[i].time,upper:mean+multiplier*sd,middle:mean,lower:mean-multiplier*sd});
+ }
+ return out;
+}
 async function mountChart(x){
  const host=document.getElementById("tradingview_"+safeId(x.ticker));
  if(!host||host.dataset.loaded==="1")return;
  host.dataset.loaded="1";
- host.innerHTML='<div class="chart-toolbar"><button data-range="1m">1M</button><button data-range="3m" class="active">3M</button><button data-range="6m">6M</button><button data-range="1y">1A</button></div><div class="ema-legend"><span class="ema15-key">EMA15</span><span class="ema30-key">EMA30</span><span class="volume-key">Volume</span><span class="volume-readout">Volume : survolez une bougie</span></div><div class="light-chart"></div>';
+ host.innerHTML='<div class="chart-toolbar"><button data-range="1m">1M</button><button data-range="3m" class="active">3M</button><button data-range="6m">6M</button><button data-range="1y">1A</button></div><div class="ema-legend"><span class="ema15-key">EMA15</span><span class="ema30-key">EMA30</span><span class="bb-key">Bandes de Bollinger (20,2)</span><span class="volume-key">Volume</span><span class="volume-readout">Volume : survolez une bougie</span></div><div class="light-chart"></div>';
  const panel=host.querySelector(".light-chart");
  try{
   await loadChartLib();
@@ -32,6 +44,13 @@ async function mountChart(x){
   candles.setData(rows.map(r=>({time:r.time,open:r.open,high:r.high,low:r.low,close:r.close})));
   ema15.setData(rows.map(r=>({time:r.time,value:r.ema15})));
   ema30.setData(rows.map(r=>({time:r.time,value:r.ema30})));
+  const bb=calcBollinger(rows,20,2);
+  const bbUpper=chart.addLineSeries({color:"#8B5CF6",lineWidth:1,lineStyle:2,title:"Bollinger haute"});
+  const bbMiddle=chart.addLineSeries({color:"#A78BFA",lineWidth:1,lineStyle:1,title:"Bollinger moyenne"});
+  const bbLower=chart.addLineSeries({color:"#8B5CF6",lineWidth:1,lineStyle:2,title:"Bollinger basse"});
+  bbUpper.setData(bb.map(v=>({time:v.time,value:v.upper})));
+  bbMiddle.setData(bb.map(v=>({time:v.time,value:v.middle})));
+  bbLower.setData(bb.map(v=>({time:v.time,value:v.lower})));
   const volumes=rows.map(r=>Number(r.volume)||0).filter(v=>v>0).sort((a,b)=>a-b);const volumeCap=volumes.length?volumes[Math.floor((volumes.length-1)*0.90)]:1;volume.setData(rows.map(r=>({time:r.time,value:Math.min(Number(r.volume)||0,volumeCap),color:r.close>=r.open?"rgba(22,163,106,0.80)":"rgba(224,82,82,0.80)"})));
   const applyRange=(range)=>{const days=range==="1m"?22:range==="3m"?66:range==="6m"?132:rows.length;const slice=rows.slice(-days);if(slice.length)chart.timeScale().setVisibleRange({from:slice[0].time,to:rows[rows.length-1].time});host.querySelectorAll("[data-range]").forEach(b=>b.classList.toggle("active",b.dataset.range===range));};
   host.querySelectorAll("[data-range]").forEach(b=>b.onclick=()=>applyRange(b.dataset.range));
@@ -86,6 +105,13 @@ async function mountHourlyChart(ticker){
   const e15=chart.addLineSeries({color:"#1976D2",lineWidth:2,title:"EMA15"}),e30=chart.addLineSeries({color:"#E53935",lineWidth:2,title:"EMA30"});
   const vol=chart.addHistogramSeries({priceFormat:{type:"volume"},priceScaleId:"volume",lastValueVisible:false,priceLineVisible:false});chart.priceScale("volume").applyOptions({visible:true,autoScale:true,borderVisible:true,scaleMargins:{top:.76,bottom:.02}});
   candles.setData(rows.map(r=>({time:r.time,open:r.open,high:r.high,low:r.low,close:r.close})));e15.setData(rows.map(r=>({time:r.time,value:r.ema15})));e30.setData(rows.map(r=>({time:r.time,value:r.ema30})));
+  const bb=calcBollinger(rows,20,2);
+  const bbUpper=chart.addLineSeries({color:"#8B5CF6",lineWidth:1,lineStyle:2,title:"Bollinger haute"});
+  const bbMiddle=chart.addLineSeries({color:"#A78BFA",lineWidth:1,lineStyle:1,title:"Bollinger moyenne"});
+  const bbLower=chart.addLineSeries({color:"#8B5CF6",lineWidth:1,lineStyle:2,title:"Bollinger basse"});
+  bbUpper.setData(bb.map(v=>({time:v.time,value:v.upper})));
+  bbMiddle.setData(bb.map(v=>({time:v.time,value:v.middle})));
+  bbLower.setData(bb.map(v=>({time:v.time,value:v.lower})));
   vol.setData(rows.map(r=>({time:r.time,value:r.volume,color:r.close>=r.open?"rgba(22,163,106,.55)":"rgba(224,82,82,.55)"})));
   const heading=panel.closest(".chart-panel")?.querySelector(".chart-heading");const readout=document.createElement("span");readout.className="volume-readout";readout.textContent="Volume : survolez une bougie";if(heading)heading.appendChild(readout);chart.subscribeCrosshairMove(param=>{const bar=param.seriesData&&param.seriesData.get(vol);readout.textContent=bar&&Number.isFinite(bar.value)?"Volume : "+Math.round(bar.value).toLocaleString("fr-FR"):"Volume : survolez une bougie";});\n  chart.timeScale().fitContent();new ResizeObserver(()=>chart.applyOptions({width:panel.clientWidth})).observe(panel);
  }catch(e){panel.innerHTML='<div class="chart-error">'+escapeHtml(e.message)+'</div>';}

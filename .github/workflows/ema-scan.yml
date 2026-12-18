@@ -3,6 +3,9 @@ on:
   workflow_dispatch:
   schedule:
     - cron: "15 17 * * 1-5"
+concurrency:
+  group: ema-scanner-publication
+  cancel-in-progress: false
 permissions:
   contents: write
 concurrency:
@@ -22,5 +25,5 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add app/data.json
+          git add app/data_legacy.json
           if git diff --cached --quiet; then echo "No result changes"; else git commit -m "Update daily EMA scan" && git push; fi

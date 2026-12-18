@@ -26,6 +26,8 @@ jobs:
     steps:
       - name: Récupérer le dépôt
         uses: actions/checkout@v4
+        with:
+          ref: main
 
       - name: Préparer l'environnement Python
         uses: actions/setup-python@v5

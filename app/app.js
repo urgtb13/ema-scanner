@@ -16,7 +16,7 @@ async function mountChart(x){
  const host=document.getElementById("tradingview_"+safeId(x.ticker));
  if(!host||host.dataset.loaded==="1")return;
  host.dataset.loaded="1";
- host.innerHTML='<div class="chart-toolbar"><button data-range="1m">1M</button><button data-range="3m" class="active">3M</button><button data-range="6m">6M</button><button data-range="1y">1A</button></div><div class="ema-legend"><span class="ema15-key">EMA15</span><span class="ema30-key">EMA30</span></div><div class="light-chart"></div>';
+ host.innerHTML='<div class="chart-toolbar"><button data-range="1m">1M</button><button data-range="3m" class="active">3M</button><button data-range="6m">6M</button><button data-range="1y">1A</button></div><div class="ema-legend"><span class="ema15-key">EMA15</span><span class="ema30-key">EMA30</span><span class="volume-key">Volume</span></div><div class="light-chart"></div>';
  const panel=host.querySelector(".light-chart");
  try{
   await loadChartLib();
@@ -27,9 +27,12 @@ async function mountChart(x){
   const candles=chart.addCandlestickSeries({upColor:"#16a36a",downColor:"#e05252",borderUpColor:"#16a36a",borderDownColor:"#e05252",wickUpColor:"#16a36a",wickDownColor:"#e05252"});
   const ema15=chart.addLineSeries({color:"#1976D2",lineWidth:2,title:"EMA15"});
   const ema30=chart.addLineSeries({color:"#E53935",lineWidth:2,title:"EMA30"});
+  const volume=chart.addHistogramSeries({priceFormat:{type:"volume"},priceScaleId:"",lastValueVisible:false,priceLineVisible:false});
+  chart.priceScale("").applyOptions({scaleMargins:{top:0.82,bottom:0}});
   candles.setData(rows.map(r=>({time:r.time,open:r.open,high:r.high,low:r.low,close:r.close})));
   ema15.setData(rows.map(r=>({time:r.time,value:r.ema15})));
   ema30.setData(rows.map(r=>({time:r.time,value:r.ema30})));
+  volume.setData(rows.map(r=>({time:r.time,value:Number(r.volume)||0,color:r.close>=r.open?"rgba(22,163,106,0.55)":"rgba(224,82,82,0.55)"})));
   const applyRange=(range)=>{const days=range==="1m"?22:range==="3m"?66:range==="6m"?132:rows.length;const slice=rows.slice(-days);if(slice.length)chart.timeScale().setVisibleRange({from:slice[0].time,to:rows[rows.length-1].time});host.querySelectorAll("[data-range]").forEach(b=>b.classList.toggle("active",b.dataset.range===range));};
   host.querySelectorAll("[data-range]").forEach(b=>b.onclick=()=>applyRange(b.dataset.range));
   applyRange("3m");

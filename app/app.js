@@ -10,7 +10,7 @@ function mountChart(x){
  if(!host||host.dataset.loaded==="1")return;
  host.dataset.loaded="1";
  const config={
-  autosize:false,height:680,width:"100%",symbol:chartSymbol(x),interval:"D",timezone:"Etc/UTC",theme:"light",style:"1",locale:"fr",
+  autosize:false,height:760,width:"100%",symbol:chartSymbol(x),interval:"D",timezone:"Etc/UTC",theme:"light",style:"1",locale:"fr",
   withdateranges:true,hide_side_toolbar:true,allow_symbol_change:false,save_image:false,
   details:false,hotlist:false,calendar:false,hide_volume:false,
   studies:[

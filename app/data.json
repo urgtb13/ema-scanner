@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-24T22:31:11.986421+00:00",
+  "updated": "2026-12-25T22:30:53.096911+00:00",
   "source": "Scanner EMA V24",
   "signals": [
     {
@@ -13,7 +13,7 @@
       "ema30": "10.7761",
       "close": "10.46",
       "spread": "-0.526",
-      "volume": "0.21"
+      "volume": "0.22"
     },
     {
       "name": "Eutelsat",
@@ -169,7 +169,7 @@
       "ema30": "1868.3965",
       "close": "1907.78",
       "spread": "0.157",
-      "volume": "0.0"
+      "volume": "0.43"
     },
     {
       "name": "Michelin",
@@ -273,7 +273,7 @@
       "ema30": "73.7902",
       "close": "76.4",
       "spread": "-1.44",
-      "volume": "0.4"
+      "volume": "0.41"
     },
     {
       "name": "Accor",
@@ -338,7 +338,7 @@
       "ema30": "33.1459",
       "close": "34.66",
       "spread": "-0.813",
-      "volume": "0.47"
+      "volume": "0.48"
     },
     {
       "name": "Argan",

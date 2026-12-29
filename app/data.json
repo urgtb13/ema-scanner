@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-25T22:30:53.096911+00:00",
+  "updated": "2026-12-29T01:31:36.892584+00:00",
   "source": "Scanner EMA V24",
   "signals": [
     {
@@ -94,6 +94,19 @@
       "volume": "0.11"
     },
     {
+      "name": "ArcelorMittal",
+      "ticker": "MT.AS",
+      "market": "SBF120",
+      "currency": "EUR",
+      "date": "2026-12-24",
+      "status": "forming",
+      "ema15": "55.6556",
+      "ema30": "55.5065",
+      "close": "57.24",
+      "spread": "0.269",
+      "volume": "0.48"
+    },
+    {
       "name": "Derichebourg",
       "ticker": "DBG.PA",
       "market": "SBF120",
@@ -131,6 +144,19 @@
       "close": "95.51",
       "spread": "0.475",
       "volume": "0.18"
+    },
+    {
+      "name": "Amundi",
+      "ticker": "MEUD.PA",
+      "market": "SBF120",
+      "currency": "EUR",
+      "date": "2026-12-23",
+      "status": "forming",
+      "ema15": "321.6642",
+      "ema30": "320.6343",
+      "close": "328.35",
+      "spread": "0.321",
+      "volume": "3.68"
     },
     {
       "name": "Trigano",
@@ -183,32 +209,6 @@
       "close": "33.14",
       "spread": "0.134",
       "volume": "0.1"
-    },
-    {
-      "name": "Amundi",
-      "ticker": "MEUD.PA",
-      "market": "SBF120",
-      "currency": "EUR",
-      "date": "2026-12-23",
-      "status": "forming",
-      "ema15": "320.6322",
-      "ema30": "320.0537",
-      "close": "326.7",
-      "spread": "0.181",
-      "volume": "0.84"
-    },
-    {
-      "name": "ArcelorMittal",
-      "ticker": "MT.AS",
-      "market": "SBF120",
-      "currency": "EUR",
-      "date": "2026-12-24",
-      "status": "forming",
-      "ema15": "55.4292",
-      "ema30": "55.387",
-      "close": "57.36",
-      "spread": "0.076",
-      "volume": "0.13"
     },
     {
       "name": "Danone",
@@ -334,11 +334,11 @@
       "currency": "EUR",
       "date": "",
       "status": "forming",
-      "ema15": "32.8764",
-      "ema30": "33.1459",
-      "close": "34.66",
-      "spread": "-0.813",
-      "volume": "0.48"
+      "ema15": "33.0418",
+      "ema30": "33.2139",
+      "close": "34.2",
+      "spread": "-0.518",
+      "volume": "0.65"
     },
     {
       "name": "Argan",
@@ -1127,11 +1127,11 @@
       "currency": "EUR",
       "date": "",
       "status": "forming",
-      "ema15": "10.8151",
-      "ema30": "10.9109",
-      "close": "10.86",
-      "spread": "-0.878",
-      "volume": "2.68"
+      "ema15": "10.8232",
+      "ema30": "10.9089",
+      "close": "10.88",
+      "spread": "-0.786",
+      "volume": "0.83"
     },
     {
       "name": "Technip Energies",

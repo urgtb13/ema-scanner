@@ -1,5 +1,5 @@
 {
-  "updated": "2027-01-01T15:50:02.972674+00:00",
+  "updated": "2027-01-01T23:14:46.820318+00:00",
   "source": "Inversion conjointe des pentes EMA15/EMA30",
   "method": "Pente EMA calculée sur 3 séances ; deux clôtures consécutives dans le nouveau sens, après le sens opposé ; signaux des 5 dernières séances.",
   "signals": [

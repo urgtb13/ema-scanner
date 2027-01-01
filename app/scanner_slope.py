@@ -72,20 +72,6 @@ def main():
                 if sig:
                     results.append({"name": name, "ticker": ticker, "market": market,
                                     "currency": currency, **sig})
-                    ema15 = close.ewm(span=15, adjust=False).mean()
-                    ema30 = close.ewm(span=30, adjust=False).mean()
-                    chart_rows = []
-                    for idx, bar in hist.iterrows():
-                        vals = [bar.get(k) for k in ("Open", "High", "Low", "Close")]
-                        if any(pd.isna(v) for v in vals):
-                            continue
-                        chart_rows.append({"time": int(pd.Timestamp(idx).timestamp()),
-                            "open": round(float(vals[0]), 4), "high": round(float(vals[1]), 4),
-                            "low": round(float(vals[2]), 4), "close": round(float(vals[3]), 4),
-                            "ema15": round(float(ema15.loc[idx]), 4), "ema30": round(float(ema30.loc[idx]), 4),
-                            "volume": int(bar.get("Volume", 0) or 0)})
-                    if chart_rows:
-                        histories[ticker] = chart_rows
             except Exception as exc:
                 print(f"{ticker}: {type(exc).__name__}: {exc}")
     results.sort(key=lambda x: (x["market"], x["status"], x["name"]))
@@ -95,7 +81,7 @@ def main():
                "signals": results, "legacy_signals": legacy}
     old_path.write_text(json.dumps(payload, ensure_ascii=False, indent=2), encoding="utf-8")
     (ROOT / "chart_data.json").write_text(json.dumps(histories, separators=(",", ":")), encoding="utf-8")
-    print(f"Signaux pente confirmés : {len(results)} ; V24 conservés : {len(legacy)} ; graphiques : {len(histories)}")
+    print(f"Signaux pente confirmés : {len(results)} ; V24 conservés : {len(legacy)}")
 
 if __name__ == "__main__":
     main()

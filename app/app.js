@@ -76,12 +76,27 @@ document.querySelectorAll(".tabs button").forEach(b=>b.onclick=()=>{tab=b.datase
 $("#search").oninput=render;
 async function load(){
  $("#list").innerHTML='<div class="empty">Chargement du scan…</div>';
- try{const r=await fetch("data.json?"+Date.now(),{cache:"no-store"});if(!r.ok)throw Error(r.status);
- const json=await r.json();data=json.signals||[];
- $("#updated").textContent=json.updated?"Dernier scan : "+new Date(json.updated).toLocaleString("fr-FR"):"Scan non daté";render();
+ try{
+  const r=await fetch("data.json?"+Date.now(),{cache:"no-store"});
+  if(!r.ok)throw Error(r.status);
+  const json=await r.json();
+  window.dailySlopeData=json.signals||[];
+  legacyData=json.legacy_signals||[];
+  method="slope";data=window.dailySlopeData;
+  document.querySelectorAll("[data-method]").forEach(x=>x.classList.toggle("active",x.dataset.method==="slope"));
+  $("#method-note").textContent=json.method||"Inversion conjointe des pentes EMA15/EMA30.";
+  $("#updated").textContent=json.updated?"Dernier scan : "+new Date(json.updated).toLocaleString("fr-FR"):"Scan non daté";
+  render();
  }catch(e){$("#list").innerHTML='<div class="empty">data.json indisponible : vérifiez le dernier lancement du workflow GitHub Actions.</div>';}
 }
-document.querySelectorAll("[data-method]").forEach(b=>b.onclick=()=>{method=b.dataset.method;data=method==="slope"?(window.dailySlopeData||[]):legacyData;document.querySelectorAll("[data-method]").forEach(x=>x.classList.toggle("active",x===b));$("#method-note").textContent=method==="slope"?"Pente EMA calculée sur 3 séances ; deux clôtures consécutives dans le nouveau sens, après le sens opposé.":"Signaux historiques calculés selon les règles V24, conservés pour comparaison.";selectedTicker=null;render();});\n$("#refresh").onclick=load;
+document.querySelectorAll("[data-method]").forEach(b=>b.onclick=()=>{
+ method=b.dataset.method;
+ data=method==="slope"?(window.dailySlopeData||[]):legacyData;
+ document.querySelectorAll("[data-method]").forEach(x=>x.classList.toggle("active",x===b));
+ $("#method-note").textContent=method==="slope"?"Pente EMA calculée sur 3 séances ; deux clôtures consécutives dans le nouveau sens, après le sens opposé.":"Signaux historiques calculés selon les règles V24, conservés pour comparaison.";
+ selectedTicker=null;render();
+});
+$("#refresh").onclick=load;
 if("serviceWorker"in navigator)navigator.serviceWorker.getRegistrations().then(rs=>rs.forEach(reg=>reg.unregister()));
 load();
 

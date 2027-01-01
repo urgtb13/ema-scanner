@@ -7,7 +7,8 @@ on:
     paths:
       - ".github/workflows/scanner_cloud_v24.yml"
       - "scanner/scan.py"
-      - "app/app.js"\n      - "app/scanner_slope.py"
+      - "app/app.js"
+      - "app/scanner_slope.py"
   schedule:
     - cron: '0 18 * * 1-5' # jours ouvrés, après la clôture de Paris
 

@@ -7,7 +7,7 @@ on:
     paths:
       - ".github/workflows/scanner_cloud_v24.yml"
       - "scanner/scan.py"
-      - "app/app.js"
+      - "app/app.js"\n      - "app/scanner_slope.py"
   schedule:
     - cron: '0 18 * * 1-5' # jours ouvrés, après la clôture de Paris
 
@@ -167,6 +167,11 @@ jobs:
           )
           PY
 
+      - name: Calculer les inversions confirmées des pentes EMA15/EMA30
+        if: steps.dashboard.outcome == 'success'
+        run: |
+          python app/scanner_slope.py
+
       - name: Envoyer les alertes Gmail (sans bloquer la sauvegarde)
         id: email
         if: steps.dashboard.outcome == 'success'
@@ -287,7 +292,7 @@ jobs:
           import pandas as pd
 
           payload=json.loads(Path("app/data.json").read_text(encoding="utf-8"))
-          tickers=sorted({str(x.get("ticker","")).strip() for x in payload.get("signals",[]) if x.get("ticker")})
+          tickers=sorted({str(x.get("ticker","")).strip() for x in (payload.get("signals",[]) + payload.get("legacy_signals",[])) if x.get("ticker")})
           out={}
           for ticker in tickers:
               try:
